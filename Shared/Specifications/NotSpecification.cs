@@ -19,4 +19,9 @@ public class NotSpecification<TEntity> : Specification<TEntity> where TEntity : 
         var bodyExpression = Expression.Not(Expression.Invoke(innerExpression, parameter));
         return Expression.Lambda<Func<TEntity, bool>>(bodyExpression, parameter);
     }
+
+    public override bool IsSatisfiedBy(TEntity entity)
+    {
+       return !_inner.IsSatisfiedBy(entity);
+    }
 }

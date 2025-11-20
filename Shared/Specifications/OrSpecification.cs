@@ -22,4 +22,9 @@ public class OrSpecification<TEntity> : Specification<TEntity> where TEntity : E
         var bodyExpression = Expression.OrElse(Expression.Invoke(leftExpression, parameter), Expression.Invoke(rightExpression, parameter));
         return Expression.Lambda<Func<TEntity, bool>>(bodyExpression, parameter);
     }
+
+    public override bool IsSatisfiedBy(TEntity entity)
+    {
+        return _left.IsSatisfiedBy(entity) || _right.IsSatisfiedBy(entity);
+    }
 }

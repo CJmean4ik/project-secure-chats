@@ -2,10 +2,13 @@
 
 namespace Shared.Result;
 
+//TODO: Create Mapping extensiong, from Result<> to Result
 public class Result
 {
     public bool IsSuccess { get; private set; }
     public bool IsFailure { get; private set; }
+    
+    public Error? Error { get; private set; }
     
     protected Result(Error? error)
     {
@@ -19,6 +22,8 @@ public class Result
             IsSuccess = false;
             IsFailure = true;
         }
+        
+        Error  = error;
     }
 
     public static Result Success() => new Result(null);

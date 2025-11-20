@@ -3,9 +3,9 @@
 public abstract class Entity : AuditableEntity
 {
     public Guid Id { get; set; }
-
-    protected Entity(Guid id)
+    
+    protected Entity()
     {
-        Id = id;
+        Id = Guid.NewGuid();
     }
 }

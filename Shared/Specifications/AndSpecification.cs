@@ -22,4 +22,9 @@ public class AndSpecification<TEntity> : Specification<TEntity> where TEntity : 
         var bodyExpression = Expression.AndAlso( Expression.Invoke(leftExpression, parameter), Expression.Invoke(rightExpression, parameter));
         return Expression.Lambda<Func<TEntity, bool>>(bodyExpression, parameter);
     }
+
+    public override bool IsSatisfiedBy(TEntity entity)
+    {
+        return _left.IsSatisfiedBy(entity) && _right.IsSatisfiedBy(entity);
+    }
 }
