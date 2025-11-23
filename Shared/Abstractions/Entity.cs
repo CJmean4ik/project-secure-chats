@@ -7,5 +7,6 @@ public abstract class Entity : AuditableEntity
     protected Entity()
     {
         Id = Guid.NewGuid();
+        RecordCreated(Id);
     }
 }

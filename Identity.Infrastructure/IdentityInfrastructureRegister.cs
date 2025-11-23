@@ -1,0 +1,20 @@
+﻿using Identity.Infrastructure.Context;
+using Identity.Infrastructure.Guards;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
+namespace Identity.Infrastructure;
+
+public class IdentityInfrastructureRegister
+{
+    public void AddServiceDependencies(IHostApplicationBuilder builder)
+    {
+        var services = builder.Services;
+        var configuration = builder.Configuration;
+        
+        services.AddDbContext<IdentityDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+        services.AddScoped<UserGuard>();
+    }
+}

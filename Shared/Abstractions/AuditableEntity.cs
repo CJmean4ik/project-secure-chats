@@ -6,8 +6,7 @@ public abstract class AuditableEntity
     public DateTime CreatedOn  { get; private set; }
     public Guid ModifiedBy     { get; private set; }
     public DateTime ModifiedOn { get; private set; }
-
-
+    
     public void RecordCreated(Guid createdBy)
     {
         CreatedOn = DateTime.UtcNow;
