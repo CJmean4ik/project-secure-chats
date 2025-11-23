@@ -2,7 +2,6 @@
 
 namespace Shared.Result;
 
-//TODO: Create Mapping extensiong, from Result<> to Result
 public class Result
 {
     public bool IsSuccess { get; private set; }

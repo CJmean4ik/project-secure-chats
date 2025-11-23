@@ -67,4 +67,11 @@ public class User : Entity
         var result = refreshToken.Revoke(ip);
         return result;
     }
+
+    public bool HasOneActiveRefreshTokenForFingerprint(DeviceFingerprint fingerprint)
+    {
+        var refreshTokensCount =  _refreshTokens.Count(refreshToken => refreshToken.IsActive && refreshToken.Fingerprint.Equals(fingerprint));
+        if (refreshTokensCount == 1) return true;
+        return false;
+    }
 }
