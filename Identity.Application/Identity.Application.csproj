@@ -11,4 +11,9 @@
       <ProjectReference Include="..\Identity.Infrastructure\Identity.Infrastructure.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Auth\" />
+      <Folder Include="User\" />
+    </ItemGroup>
+
 </Project>

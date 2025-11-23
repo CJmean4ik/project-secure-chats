@@ -3,6 +3,7 @@ using Identity.Infrastructure.Guards;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Hosting;
 
 namespace Identity.Infrastructure;
@@ -17,5 +18,10 @@ public static class IdentityInfrastructureRegister
         services.AddDbContext<IdentityDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
         services.AddHttpContextAccessor();
         services.AddScoped<UserGuard>();
+    }
+    
+    public static void UseIdentityInfrastructureDependencies(this WebApplication app)
+    {
+        
     }
 }
