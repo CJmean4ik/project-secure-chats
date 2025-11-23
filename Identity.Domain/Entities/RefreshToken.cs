@@ -1,8 +1,11 @@
-﻿using Identity.Domain.Aggregates;
+﻿using System.ComponentModel.DataAnnotations;
+using Identity.Domain.Aggregates;
 using Identity.Domain.Specifications;
+using Identity.Domain.Validations;
 using Identity.Domain.ValueObjects;
 using Shared.Abstractions;
 using Shared.Errors;
+using Shared.Extensions;
 using Shared.Result;
 using Shared.Specifications;
 
@@ -10,12 +13,19 @@ namespace Identity.Domain.Entities;
 
 public class RefreshToken : Entity
 {
-    public string TokenHash              { get; private set; }
-    public DeviceFingerprint Fingerprint { get; private set; }
-    public DateTime ExpiresAt            { get; private set; }
-    public DateTime? RevokedAt           { get; private set; }
-    public string? RevokedByIp           { get; private set; }
-    public Guid? ReplacedByTokenId       { get; private set; }
+    [Required(ErrorMessage = "TokenHash обов'язковий")]
+    [StringLength(128, MinimumLength = 32, ErrorMessage = "TokenHash повинен містити від 32 до 128 символів")]
+    public string TokenHash   { get; private set; }
+    
+    [Required(ErrorMessage = "ExpiresAt обов'язковий")]
+    [FutureDate]
+    public DateTime ExpiresAt { get; private set; }
+    
+    [IpAddress(ErrorMessage = "RevokedByIp некоректний")] public string? RevokedByIp            { get; private set; }
+    [Required(ErrorMessage = "Fingerprint обов'язковий")]  public DeviceFingerprint Fingerprint { get; private set; }
+    
+    public DateTime? RevokedAt     { get; private set; }
+    public Guid? ReplacedByTokenId { get; private set; }
     
     public bool IsActive => !IsRevoked && !IsExpired;
     public bool IsRevoked => RevokedAt != null;
@@ -23,6 +33,7 @@ public class RefreshToken : Entity
     
     //Navigation properties
     public Guid UserId { get; private set; }
+    
     public User User   { get; private set; }
     
     public static class Specs
@@ -34,10 +45,10 @@ public class RefreshToken : Entity
         public static Specification<RefreshToken> GetByHasSpecification(string hash) => new RefreshTokenByHashSpecification(hash);
     }
     
-    //Fo EF
-    public RefreshToken() {}
+    //For EF
+    protected  RefreshToken() {}
     
-    private RefreshToken(string tokenHash, DeviceFingerprint fingerprint, DateTime expiresAt, DateTime? revokedAt, string? revokedByIp, Guid? replacedByTokenId) : base()
+    protected  RefreshToken(string tokenHash, DeviceFingerprint fingerprint, DateTime expiresAt, DateTime? revokedAt, string? revokedByIp, Guid? replacedByTokenId) : base()
     {
         TokenHash = tokenHash;
         Fingerprint = fingerprint;
@@ -49,7 +60,6 @@ public class RefreshToken : Entity
     
     public static Result<RefreshToken> Create(string tokenHash, DeviceFingerprint fingerprint, DateTime expiresAt)
     {
-        //TODO: add validation
         var refreshToken = new RefreshToken(
             tokenHash,
             fingerprint,
@@ -58,8 +68,9 @@ public class RefreshToken : Entity
             revokedByIp: null,
             replacedByTokenId: null
         );
-        
-        return Result<RefreshToken>.Success(refreshToken);
+
+        var result = refreshToken.ValidateProperties();
+        return result.IsSuccess ? Result<RefreshToken>.Success(refreshToken) : result.MapTo<RefreshToken>();
     }
     
     public Result Revoke(string revokedByIp)

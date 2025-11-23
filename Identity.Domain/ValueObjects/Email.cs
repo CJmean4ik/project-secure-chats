@@ -6,8 +6,8 @@ using Shared.Result;
 namespace Identity.Domain.ValueObjects;
 public class Email : ValueObject
 {
-    [EmailAddress]
-    [Required]
+    [EmailAddress(ErrorMessage = "Пошта має не валідний формат")]
+    [Required(ErrorMessage = "Пошта обов'язкова")]
     public string Mail { get; private set; }
     
     protected Email(string value) => Mail = value;

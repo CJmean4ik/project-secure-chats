@@ -1,8 +1,10 @@
-﻿using Identity.Domain.Entities;
+﻿using System.ComponentModel.DataAnnotations;
+using Identity.Domain.Entities;
 using Identity.Domain.Specifications;
 using Identity.Domain.ValueObjects;
 using Shared.Abstractions;
 using Shared.Errors;
+using Shared.Extensions;
 using Shared.Result;
 using Shared.Specifications;
 
@@ -12,13 +14,27 @@ public class User : Entity
 {
     private readonly List<RefreshToken> _refreshTokens = new List<RefreshToken>();
     
-    public string Username            { get; private set; }
-    
-    public FullName FullName          { get; private set; }
-    public string PasswordHash        { get; private set; }
-    public Email Email                { get; private set; }
+    [Required(ErrorMessage = "Username обов'язковий")]
+    [StringLength(50, MinimumLength = 3, ErrorMessage = "Username повинен бути від 3 до 50 символів")]
+    public string Username { get; private set; }
+
+    [Required(ErrorMessage = "PasswordHash обов'язковий")]
+    [StringLength(128, MinimumLength = 32, ErrorMessage = "PasswordHash повинен бути від 32 до 128 символів")]
+    public string PasswordHash { get; private set; }
+
+    [Required]
+    [EmailAddress(ErrorMessage = "Email некоректний")]
+    public Email Email { get; private set; }
+
+    [Required(ErrorMessage = "Публічний ключ шифрування обов'язковий")]
+    [StringLength(500)]
     public string PublicKeyEncryption { get; private set; }
-    public string PublicKeySigning    { get; private set; }
+
+    [Required(ErrorMessage = "Публічний ключ підпису обов'язковий")]
+    [StringLength(500)]
+    public string PublicKeySigning { get; private set; }
+    
+    [Required] public FullName FullName { get; private set; }
     
     public IReadOnlyCollection<RefreshToken> RefreshTokens => _refreshTokens.AsReadOnly();
     
@@ -31,20 +47,25 @@ public class User : Entity
         public static Specification<User> GetByEmailSpecification(Email email) => new UserByEmailSpecification(email);
     }
     
-    protected User(string username, string passwordHash, Email email, string publicKeyEncryption, string publicKeySigning) : base()
+    //For EF
+    protected User() {}
+    
+    protected  User(string username, string passwordHash, Email email, FullName fullName, string publicKeyEncryption, string publicKeySigning) : base()
     {
         Username = username;
         PasswordHash = passwordHash;
         Email = email;
         PublicKeyEncryption = publicKeyEncryption;
         PublicKeySigning = publicKeySigning;
+        FullName = fullName;
     }   
     
-    public static Result<User> Create(string username, string passwordHash, Email email, string publicKeyEncryption, string publicKeySigning)
+    public static Result<User> Create(string username, string passwordHash, Email email, FullName fullName, string publicKeyEncryption, string publicKeySigning)
     { 
-        //TODO: need add validation
-        var user = new User(username, passwordHash, email, publicKeyEncryption, publicKeySigning);
-        return Result<User>.Success(user);
+        var user = new User(username, passwordHash, email,fullName, publicKeyEncryption, publicKeySigning);
+        var result = user.ValidateProperties();
+        
+        return result.IsSuccess ? Result<User>.Success(user) : result.MapTo<User>();
     }
     
     public Result CreateRefreshToken(string tokenHash, DeviceFingerprint fingerprint, DateTime expiresAt)
@@ -62,16 +83,11 @@ public class User : Entity
     {
         var spec = RefreshToken.Specs.GetByIdSpecification(id);
         var refreshToken = _refreshTokens.FirstOrDefault(spec.IsSatisfiedBy);
-        if (refreshToken == null) return Result.Failure(ErrorBuilder.CreateDomain($"Refresh token по ідентифікатору {id} не знайдений",$"Не анулювати refreshToken у користувача {Username}"));
+        if (refreshToken == null) return Result.Failure(ErrorBuilder.CreateDomain($"Refresh token по ідентифікатору {id} не знайдений",$"Не вдалося анулювати refreshToken у користувача {Username}"));
 
         var result = refreshToken.Revoke(ip);
         return result;
     }
 
-    public bool HasOneActiveRefreshTokenForFingerprint(DeviceFingerprint fingerprint)
-    {
-        var refreshTokensCount =  _refreshTokens.Count(refreshToken => refreshToken.IsActive && refreshToken.Fingerprint.Equals(fingerprint));
-        if (refreshTokensCount == 1) return true;
-        return false;
-    }
+    public bool HasOneActiveRefreshTokenForFingerprint(DeviceFingerprint fingerprint) => _refreshTokens.Count(rt => rt.IsActive && rt.Fingerprint.Equals(fingerprint)) == 1;
 }
