@@ -12,8 +12,9 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Auth\" />
-      <Folder Include="User\" />
+      <Folder Include="Auth\Logout\" />
+      <Folder Include="Auth\RefreshToken\" />
+      <Folder Include="User\UserInfo\" />
     </ItemGroup>
 
 </Project>
