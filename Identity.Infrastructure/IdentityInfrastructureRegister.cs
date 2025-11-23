@@ -7,9 +7,9 @@ using Microsoft.Extensions.Hosting;
 
 namespace Identity.Infrastructure;
 
-public class IdentityInfrastructureRegister
+public static class IdentityInfrastructureRegister
 {
-    public void AddServiceDependencies(IHostApplicationBuilder builder)
+    public static void AddIdentityInfrastructureDependencies(this IHostApplicationBuilder builder)
     {
         var services = builder.Services;
         var configuration = builder.Configuration;
