@@ -20,6 +20,9 @@ public class DeviceFingerprint : ValueObject
     [StringLength(500, MinimumLength = 5, ErrorMessage = "User Agent повинен містити від 5 до 500 символів")]
     public string UserAgent { get; private set; }
 
+    //For EF
+    protected DeviceFingerprint() { }
+    
     protected DeviceFingerprint(string fingerprint, string ipAddress, string userAgent)
     {
         Fingerprint = fingerprint;

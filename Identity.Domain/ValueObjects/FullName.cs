@@ -20,6 +20,9 @@ public class FullName : ValueObject
 
     public string Display => $"{LastName} {FirstName} {MiddleName}".TrimEnd();
 
+    //For EF
+    protected FullName() { }
+    
     protected FullName(string firstName, string lastName, string? middleName = null)
     {
         FirstName = firstName;

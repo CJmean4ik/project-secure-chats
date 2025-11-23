@@ -15,6 +15,7 @@ public static class IdentityInfrastructureRegister
         var configuration = builder.Configuration;
         
         services.AddDbContext<IdentityDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+        services.AddHttpContextAccessor();
         services.AddScoped<UserGuard>();
     }
 }

@@ -10,6 +10,8 @@ public class Email : ValueObject
     [Required(ErrorMessage = "Пошта обов'язкова")]
     public string Mail { get; private set; }
     
+    //For EF
+    protected Email() { }
     protected Email(string value) => Mail = value;
 
     public static Result<Email> Create(string value)
