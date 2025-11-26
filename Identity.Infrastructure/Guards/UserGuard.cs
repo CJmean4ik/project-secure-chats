@@ -8,7 +8,6 @@ namespace Identity.Infrastructure.Guards;
 public class UserGuard
 {
     private readonly IHttpContextAccessor _httpContextAccessor;
-
     public UserGuard(IHttpContextAccessor httpContextAccessor)
     {
         _httpContextAccessor = httpContextAccessor;
@@ -16,10 +15,19 @@ public class UserGuard
 
     public Result<Guid> GetCurrentUserId()
     {
-        var user = _httpContextAccessor.HttpContext.User;
+        var httpContext = _httpContextAccessor.HttpContext;
+        if (httpContext == null)
+        {
+            return Result<Guid>.Failure(ErrorBuilder.CreateInfrastructure("Не вдалося отримати ідентифікатор поточного користувача", "HttpContextAccessor не вдалося отримати поточний контекст"));
+        }
+        var user = httpContext.User;
         var userId = user.FindFirst(ClaimTypes.NameIdentifier);
+
+        if (userId == null)
+        {
+            return Result<Guid>.Failure(ErrorBuilder.CreateInfrastructure("Не вдалося отримати ідентифікатор поточного користувача", "Ідентифікатор поточного користувача не був знайдений в запиті"));
+        }
         
-        if(userId == null) return Result<Guid>.Failure(ErrorBuilder.CreateInfrastructure("Не вдалося отримати ідентифікатор поточного користувача", "Ідентифікатор поточного користувача не був знайдений в запиті"));
         return Result<Guid>.Success(Guid.Parse(userId.Value));
     }
 

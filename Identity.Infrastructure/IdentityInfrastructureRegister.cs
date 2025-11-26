@@ -1,5 +1,6 @@
 ﻿using Identity.Infrastructure.Context;
 using Identity.Infrastructure.Guards;
+using Identity.Infrastructure.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +15,9 @@ public static class IdentityInfrastructureRegister
     {
         var services = builder.Services;
         var configuration = builder.Configuration;
+        
+        services.Configure<GuardOptions>(configuration.GetSection("GuardOptions"));
+        services.Configure<CookiesOptions>(configuration.GetSection("CookiesOptions"));
         
         services.AddDbContext<IdentityDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
         services.AddHttpContextAccessor();
