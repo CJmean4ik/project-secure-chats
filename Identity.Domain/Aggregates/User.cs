@@ -78,7 +78,17 @@ public class User : Entity
         
         return Result.Success();
     }
-
+    
+    public Result RevokeAllRefreshTokens(string ip)
+    {
+        var spec = RefreshToken.Specs.GetIsActiveSpecification();
+        var allTokens = _refreshTokens.Where(spec.IsSatisfiedBy).ToList();
+        foreach (var token in allTokens)
+        {
+            token.Revoke(ip);
+        }
+        return Result.Success();
+    }
     public Result RevokeRefreshToken(Guid id, string ip)
     {
         var spec = RefreshToken.Specs.GetByIdSpecification(id);
@@ -86,6 +96,16 @@ public class User : Entity
         if (refreshToken == null) return Result.Failure(ErrorBuilder.CreateDomain($"Refresh token по ідентифікатору {id} не знайдений",$"Не вдалося анулювати refreshToken у користувача {Username}"));
 
         var result = refreshToken.Revoke(ip);
+        return result;
+    }
+    
+    public Result RotateRefreshToken(Guid newTokenId, string ip)
+    {
+        var spec = RefreshToken.Specs.GetByIdSpecification(newTokenId);
+        var refreshToken = _refreshTokens.FirstOrDefault(spec.IsSatisfiedBy);
+        if (refreshToken == null) return Result.Failure(ErrorBuilder.CreateDomain($"Refresh token по ідентифікатору {newTokenId} не знайдений",$"Не вдалося оновити refreshToken у користувача {Username}"));
+
+        var result = refreshToken.Rotate(ip, newTokenId);
         return result;
     }
 

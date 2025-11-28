@@ -1,4 +1,6 @@
 ﻿using Identity.Infrastructure.Context;
+using Identity.Infrastructure.Encryption.CSRF;
+using Identity.Infrastructure.Encryption.Password;
 using Identity.Infrastructure.Guards;
 using Identity.Infrastructure.Options;
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +23,10 @@ public static class IdentityInfrastructureRegister
         
         services.AddDbContext<IdentityDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
         services.AddHttpContextAccessor();
+        
         services.AddScoped<UserGuard>();
+        services.AddScoped<IPaswordHasher, PasswordHasher>();
+        services.AddScoped<IСsrfTokenHasher, СsrfTokenHasher>();
     }
     
     public static void UseIdentityInfrastructureDependencies(this WebApplication app)

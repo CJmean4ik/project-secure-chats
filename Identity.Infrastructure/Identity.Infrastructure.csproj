@@ -7,6 +7,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
       <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="9.0.0" />
       <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.0" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" Version="9.0.0" />
@@ -24,10 +25,8 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Encryption\" />
       <Folder Include="Extensions\" />
       <Folder Include="JWT\" />
-      <Folder Include="RT\" />
       <Folder Include="UnitOfWork\" />
     </ItemGroup>
 
