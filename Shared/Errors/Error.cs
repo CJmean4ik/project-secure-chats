@@ -16,9 +16,6 @@ public class Error
         Detail = detail;
         Type = type;
         _fields =  new Dictionary<string, string[]>();
-        
-        if(type == ErrorType.Validation && _fields.Count == 0)
-            throw new InvalidOperationException($"Неможливо отримати экземпляр помилки, коли в неї тип {type.ToString()} і результат валідації пустий");
     }
     
     public void AddField(string key, params string[] values) => _fields.Add(key, values);

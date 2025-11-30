@@ -22,10 +22,6 @@ public class User : Entity
     [StringLength(128, MinimumLength = 32, ErrorMessage = "PasswordHash повинен бути від 32 до 128 символів")]
     public string PasswordHash { get; private set; }
 
-    [Required]
-    [EmailAddress(ErrorMessage = "Email некоректний")]
-    public Email Email { get; private set; }
-
     [Required(ErrorMessage = "Публічний ключ шифрування обов'язковий")]
     [StringLength(500)]
     public string PublicKeyEncryption { get; private set; }
@@ -35,6 +31,7 @@ public class User : Entity
     public string PublicKeySigning { get; private set; }
     
     [Required] public FullName FullName { get; private set; }
+    [Required] public Email Email { get; private set; }
     
     public IReadOnlyCollection<RefreshToken> RefreshTokens => _refreshTokens.AsReadOnly();
     
