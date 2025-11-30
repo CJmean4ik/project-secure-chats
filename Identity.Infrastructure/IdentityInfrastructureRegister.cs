@@ -11,6 +11,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Hosting;
+using Shared.UnitOfWork;
 
 namespace Identity.Infrastructure;
 
@@ -32,6 +33,7 @@ public static class IdentityInfrastructureRegister
         services.AddScoped<IPaswordHasher, PasswordHasher>();
         services.AddScoped<IСsrfTokenGenerator, СsrfTokenGenerator>();
         services.AddScoped<IRefreshTokenGenerator, RefreshTokenGenerator>();
+        services.AddScoped<IUnitOfWork, IUnitOfWork>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).ApplyJwtAuthenticationSetting(builder);
     }
