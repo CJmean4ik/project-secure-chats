@@ -1,9 +1,9 @@
 ﻿using Identity.Domain.Aggregates;
 using Shared.Result;
 
-namespace Identity.Infrastructure.RT;
+namespace Identity.Infrastructure.Encryption.RefreshToken;
 
-public interface IRefreshTokenProvider
+public interface IRefreshTokenGenerator
 {
     Result<string> GenerateRefreshToken(User user);
 }

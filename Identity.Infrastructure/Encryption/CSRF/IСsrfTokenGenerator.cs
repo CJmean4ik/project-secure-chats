@@ -2,7 +2,7 @@
 
 namespace Identity.Infrastructure.Encryption.CSRF;
 
-public interface IСsrfTokenHasher
+public interface IСsrfTokenGenerator
 {
     public Result<string> GenerateHash();
 }

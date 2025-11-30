@@ -108,6 +108,45 @@ public class User : Entity
         var result = refreshToken.Rotate(ip, newTokenId);
         return result;
     }
+    
+    public Result ValidateCurrentRefreshToken(DeviceFingerprint fingerprint)
+    {
+        var spec = RefreshToken.Specs.GetIsActiveSpecification();
+        var allActiveTokens = _refreshTokens.Where(spec.IsSatisfiedBy).ToList();
+        var allActiveTokensCount = allActiveTokens.Count();
+        if (allActiveTokensCount == 0)
+        {
+            RevokeAllRefreshTokens(fingerprint.IpAddress);
+            return Result.Failure(ErrorBuilder.CreateDomain("Валідація токену не пройшла", "Юзер не має активного токена"));
+        }
+        if (allActiveTokensCount > 1)
+        {
+            RevokeAllRefreshTokens(fingerprint.IpAddress);
+            return Result.Failure(ErrorBuilder.CreateDomain("Валідація токену не пройшла", "Юзер має два активних токена"));
+        }
 
-    public bool HasOneActiveRefreshTokenForFingerprint(DeviceFingerprint fingerprint) => _refreshTokens.Count(rt => rt.IsActive && rt.Fingerprint.Equals(fingerprint)) == 1;
+        var token = allActiveTokens[0];
+        if (token.IsExpired)
+        {
+            RevokeRefreshToken(token.Id, fingerprint.IpAddress);
+            return Result.Failure(ErrorBuilder.CreateDomain($"Refresh token {token.Id} минув", $"Токен користувача {Username} анульований"));
+        }
+
+        var result = token.CompareFingerprint(fingerprint);
+        if (result.IsFailure)
+        {
+            RevokeRefreshToken(token.Id, fingerprint.IpAddress);
+            return result;
+        }
+
+        var hasManyActiveRefreshTokenForFingerprint =
+            _refreshTokens.Count(rt => rt.IsActive && rt.Fingerprint.Equals(fingerprint)) > 1;
+        if (hasManyActiveRefreshTokenForFingerprint)
+        {
+            RevokeAllRefreshTokens(fingerprint.IpAddress);
+            return Result.Failure(ErrorBuilder.CreateDomain($"Валідація токену не пройшла", $"Декілька активних токенів для користувача {Username}"));
+        }
+        
+        return Result.Success();
+    }
 }

@@ -14,4 +14,8 @@
       <PackageReference Include="FastEndpoints" Version="7.1.1" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Middlewares\" />
+    </ItemGroup>
+
 </Project>

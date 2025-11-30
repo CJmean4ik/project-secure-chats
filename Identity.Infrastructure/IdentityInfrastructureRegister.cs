@@ -1,8 +1,11 @@
 ﻿using Identity.Infrastructure.Context;
 using Identity.Infrastructure.Encryption.CSRF;
 using Identity.Infrastructure.Encryption.Password;
+using Identity.Infrastructure.Encryption.RefreshToken;
+using Identity.Infrastructure.Extensions;
 using Identity.Infrastructure.Guards;
 using Identity.Infrastructure.Options;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,17 +23,22 @@ public static class IdentityInfrastructureRegister
         
         services.Configure<GuardOptions>(configuration.GetSection("GuardOptions"));
         services.Configure<CookiesOptions>(configuration.GetSection("CookiesOptions"));
+        services.Configure<JwtOptions>(configuration.GetSection("JwtOptions"));
         
         services.AddDbContext<IdentityDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
         services.AddHttpContextAccessor();
         
         services.AddScoped<UserGuard>();
         services.AddScoped<IPaswordHasher, PasswordHasher>();
-        services.AddScoped<IСsrfTokenHasher, СsrfTokenHasher>();
+        services.AddScoped<IСsrfTokenGenerator, СsrfTokenGenerator>();
+        services.AddScoped<IRefreshTokenGenerator, RefreshTokenGenerator>();
+
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).ApplyJwtAuthenticationSetting(builder);
     }
     
     public static void UseIdentityInfrastructureDependencies(this WebApplication app)
     {
-        
+        app.UseAuthentication();
+        app.UseAuthorization();
     }
 }

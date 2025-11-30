@@ -13,13 +13,15 @@ namespace Identity.Infrastructure.Guards;
 public class UserGuard
 {
     private readonly IHttpContextAccessor _httpContextAccessor;
-    private readonly IСsrfTokenHasher _сsrfTokenHasher;
+    private readonly IСsrfTokenGenerator _csrfGenerator;
     private readonly CookiesOptions _cookiesOptions;
-    public UserGuard(IHttpContextAccessor httpContextAccessor, IСsrfTokenHasher сsrfTokenHasher, IOptions<CookiesOptions> cookiesOptions)
+    private readonly GuardOptions _guardOptions;
+    public UserGuard(IHttpContextAccessor httpContextAccessor, IСsrfTokenGenerator csrfGenerator, IOptions<CookiesOptions> cookiesOptions,  IOptions<GuardOptions> guardOptions)
     {
         _httpContextAccessor = httpContextAccessor;
-        _сsrfTokenHasher = сsrfTokenHasher;
+        _csrfGenerator = csrfGenerator;
         _cookiesOptions = cookiesOptions.Value;
+        _guardOptions =  guardOptions.Value;
     }
 
     public Result<Guid> GetCurrentUserId()
@@ -38,7 +40,7 @@ public class UserGuard
     {
         var httpContext = _httpContextAccessor.HttpContext;
         if (httpContext == null) return Result<DeviceFingerprint>.Failure(ErrorBuilder.CreateInfrastructure("Не вдалося отримати ідентифікатор пристрою поточного користувача", "HttpContextAccessor-у не вдалося отримати поточний контекст"));
-        var fingerprintClaim = httpContext.User.FindFirst("X-DEVICE_ID");
+        var fingerprintClaim = httpContext.User.FindFirst(_guardOptions.DeviceIdName);
         
         var fingerprint = fingerprintClaim?.Value;
         if (string.IsNullOrWhiteSpace(fingerprint))
@@ -54,17 +56,6 @@ public class UserGuard
         return Result<DeviceFingerprint>.Success(deviceResult.Value!);
     }
 
-    public Result SetDeviceFingerprint()
-    {
-        var httpContext = _httpContextAccessor.HttpContext;
-        if (httpContext == null)
-        {
-            return Result<Guid>.Failure(ErrorBuilder.CreateInfrastructure("Не вдалося встановити ідентифікатор пристрою", "HttpContextAccessor-у не вдалося отримати поточний контекст"));
-        }
-        httpContext.Response.Cookies.Append("X-DEVICE_ID", Guid.NewGuid().ToString());
-        return Result.Success();
-    }
-
     public Result SetCsrfToken()
     {
         var httpContext = _httpContextAccessor.HttpContext;
@@ -72,9 +63,9 @@ public class UserGuard
         {
             return Result<Guid>.Failure(ErrorBuilder.CreateInfrastructure("Не вдалося встановити CSRF токен поточному користувачу", "HttpContextAccessor-у не вдалося отримати поточний контекст"));
         }
-        var result = _сsrfTokenHasher.GenerateHash();
+        var result = _csrfGenerator.GenerateHash();
         var hash = result.Value!;
-        httpContext.Response.Cookies.Append("X-CSRF-TOKEN", hash, new CookieOptions
+        httpContext.Response.Cookies.Append(_guardOptions.CsrfTokenName, hash, new CookieOptions
         {
             SameSite = Enum.Parse<SameSiteMode>(_cookiesOptions.SameSite),
             HttpOnly = false,
@@ -92,10 +83,10 @@ public class UserGuard
             return Result<Guid>.Failure(ErrorBuilder.CreateInfrastructure("Не вдалося отримати CSRF токен поточного користувача", "HttpContextAccessor-у не вдалося отримати поточний контекст"));
         }
         
-        var tokenFromHeader = httpContext.Request.Headers["X-CSRF-TOKEN"].ToString();
+        var tokenFromHeader = httpContext.Request.Headers[_guardOptions.CsrfTokenName].ToString();
         if (string.IsNullOrWhiteSpace(tokenFromHeader)) return Result.Failure(ErrorBuilder.CreateInfrastructure("CSRF токен відсутній в запиті", "Не вдалося провалідувати CSRF токен. Перевірте наявність його в заголовках запиту"));
         
-        var tokenFromCookies = httpContext.Request.Cookies["X-CSRF-TOKEN"];
+        var tokenFromCookies = httpContext.Request.Cookies[_guardOptions.CsrfTokenName];
         if (string.IsNullOrWhiteSpace(tokenFromHeader)) return Result.Failure(ErrorBuilder.CreateInfrastructure("CSRF токен відсутній в Cookies", "Не вдалося провалідувати CSRF токен. Перевірте наявність його в Cookies запиту"));
        
         var isValid = tokenFromCookies == tokenFromHeader;

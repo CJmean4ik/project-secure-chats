@@ -3,7 +3,7 @@ using Shared.Result;
 
 namespace Identity.Infrastructure.Encryption.CSRF;
 
-public class СsrfTokenHasher : IСsrfTokenHasher
+public class СsrfTokenGenerator : IСsrfTokenGenerator
 {
     public Result<string> GenerateHash()
     {
