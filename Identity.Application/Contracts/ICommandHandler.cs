@@ -2,8 +2,13 @@
 
 namespace Identity.Application.Contracts;
 
-public interface ICommandHandler<in TQuery, TResponse> 
-    where TQuery : IQuery<TResponse>
+public interface ICommandHandler<in TCommand>
 { 
-    Task<Result<TResponse>> HandleAsync(TQuery query, CancellationToken cancellationToken);   
+    Task HandleAsync(TCommand command, CancellationToken cancellationToken);   
+}
+
+public interface ICommandHandler<in TCommand, TResponse>
+    where TCommand : ICommand<TResponse>
+{
+    Task<TResponse> HandleAsync(TCommand command, CancellationToken cancellationToken);
 }

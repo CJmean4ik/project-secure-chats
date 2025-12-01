@@ -12,6 +12,5 @@ public class ExpirationOptions
 {
     public int JwtMinutes { get; set; }
     public int RefreshTokenDays { get; set; }
-    
     public int CsrfTokenHours { get; set; }
 }

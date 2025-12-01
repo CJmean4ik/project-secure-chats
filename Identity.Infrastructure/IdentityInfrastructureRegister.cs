@@ -1,9 +1,10 @@
-﻿using Identity.Infrastructure.Context;
+﻿using Identity.Domain.Aggregates;
+using Identity.Infrastructure.Context;
 using Identity.Infrastructure.Encryption.CSRF;
 using Identity.Infrastructure.Encryption.Password;
-using Identity.Infrastructure.Encryption.RefreshToken;
 using Identity.Infrastructure.Extensions;
 using Identity.Infrastructure.Guards;
+using Identity.Infrastructure.JWT;
 using Identity.Infrastructure.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -30,9 +31,10 @@ public static class IdentityInfrastructureRegister
         services.AddHttpContextAccessor();
         
         services.AddScoped<UserGuard>();
+        services.AddScoped<CookiesGuard>();
         services.AddScoped<IPaswordHasher, PasswordHasher>();
+        services.AddScoped<IJwtProvider<User>, JwtProvider>();
         services.AddScoped<IСsrfTokenGenerator, СsrfTokenGenerator>();
-        services.AddScoped<IRefreshTokenGenerator, RefreshTokenGenerator>();
         services.AddScoped<IUnitOfWork, IUnitOfWork>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).ApplyJwtAuthenticationSetting(builder);

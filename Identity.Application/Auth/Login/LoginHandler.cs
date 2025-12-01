@@ -1,0 +1,152 @@
+﻿using Identity.Application.Contracts;
+using Identity.Domain.Aggregates;
+using Identity.Domain.ValueObjects;
+using Identity.Infrastructure.Context;
+using Identity.Infrastructure.Encryption.Password;
+using Identity.Infrastructure.Guards;
+using Identity.Infrastructure.JWT;
+using Identity.Infrastructure.Options;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Shared.Abstractions;
+using Shared.Errors;
+using Shared.Extensions;
+using Shared.Result;
+
+namespace Identity.Application.Auth.Login;
+
+public class LoginHandler : ICommandHandler<LoginCommand, Result>
+{
+    private readonly IdentityDbContext _context;
+    private readonly IPaswordHasher _passwordHasher;
+    private readonly UserGuard _userGuard;
+    private readonly IJwtProvider<User> _jwtProvider;
+    private readonly CookiesGuard _cookiesGuard;
+    private readonly CookiesOptions _cookiesOptions;
+
+    public LoginHandler(IdentityDbContext context,
+        IPaswordHasher passwordHasher, 
+        UserGuard userGuard,
+        IJwtProvider<User> jwtProvider,
+        IOptions<CookiesOptions> cookiesOptions, CookiesGuard cookiesGuard)
+    {
+        _context = context;
+        _passwordHasher = passwordHasher;
+        _jwtProvider = jwtProvider;
+        _cookiesGuard = cookiesGuard;
+        _cookiesOptions = cookiesOptions.Value;
+        _userGuard = userGuard;
+    }
+
+    public async Task<Result> HandleAsync(LoginCommand command, CancellationToken cancellationToken)
+    {
+        var userResult  = await GetUserByUsernameOrEmailAsync(command, cancellationToken);
+        if (userResult.IsFailure) return userResult;
+        
+        var user = userResult.Value!;
+        var mathResult = _passwordHasher.DoesPasswordMath(command.Password, user.PasswordHash);
+        if (mathResult.IsFailure) return mathResult;
+        
+        var initResult = InitializeAuthenticationTokens(user, out var jwtToken, out var refreshToken);
+        if (initResult.IsFailure) return initResult;
+        
+        await _context.SaveChangesAsync(cancellationToken);
+        
+        var setResult = SetAuthenticationTokensInCookies(jwtToken, refreshToken);
+        if (setResult.IsFailure) return setResult;
+        
+        return Result.Success();
+    }
+
+    private Result SetAuthenticationTokensInCookies(string jwtToken, string refreshToken)
+    {
+        var setCsrfTokenResult = _userGuard.SetCsrfToken();
+        if (setCsrfTokenResult.IsFailure)
+        {
+            return setCsrfTokenResult;
+        }
+
+        var setJwtTokenResult = _cookiesGuard.SetJwtToken(jwtToken);
+        if (setJwtTokenResult.IsFailure)
+        {
+            return setJwtTokenResult;
+        }
+        
+        var setRefreshTokenResult = _cookiesGuard.SetRefreshToken(refreshToken);
+        if (setRefreshTokenResult.IsFailure)
+        {
+            return setRefreshTokenResult;
+        }
+
+        return Result.Success();
+    }
+
+    private Result InitializeAuthenticationTokens(User user, out string jwtToken, out string refreshToken)
+    {
+        var fingerprintResult = _userGuard.CreateDeviceFingerprint();
+        if(fingerprintResult.IsFailure)
+        {
+            jwtToken = null;
+            refreshToken = null;
+            return fingerprintResult;
+        }
+        var fingerprint = fingerprintResult.Value!;
+        
+        var jwtTokenResult = _jwtProvider.GenerateAccessToken(user);
+        if (jwtTokenResult.IsFailure)
+        {
+            jwtToken = null;
+            refreshToken = null;
+            return jwtTokenResult;
+        }
+        jwtToken = jwtTokenResult.Value!;
+
+        var refreshTokenResult = _jwtProvider.GenerateRefreshToken(user);
+        if (refreshTokenResult.IsFailure)
+        {
+            refreshToken = null;
+            return refreshTokenResult;
+        }
+        refreshToken = refreshTokenResult.Value!;
+
+        var refreshTokenExpires = DateTime.UtcNow.AddDays(_cookiesOptions.Expires.RefreshTokenDays);
+        var result = user.CreateRefreshToken(refreshToken, fingerprint, refreshTokenExpires);
+        if (result.IsFailure)
+        {
+            return result;
+        }
+
+        return Result.Success();
+    }
+
+    private async Task<Result<User>> GetUserByUsernameOrEmailAsync(LoginCommand command, CancellationToken cancellationToken)
+    {
+        Specification<User>? spec = null;
+        if (!string.IsNullOrWhiteSpace(command.Email))
+        {
+            var email = Email.Create(command.Email);
+            if (email.IsFailure) return email.MapTo<User>();
+            spec = User.Specs.GetByEmailSpecification(email.Value!);
+        }
+        if (!string.IsNullOrWhiteSpace(command.Username))
+        {
+            spec = User.Specs.GetUsernameSpecification(command.Username);
+        }
+        if (spec == null)
+        {
+            return Result<User>.Failure(ErrorBuilder.CreateApplication("Не вдалося залогінитись", "Не вдалося отримати юзера по username або email"));
+        }
+        
+        var user = await _context.Users
+            .AsNoTracking()
+            .Where(spec.ToExpression())
+            .Include(i => i.RefreshTokens)
+            .FirstOrDefaultAsync(cancellationToken);
+        
+        if (user == null)
+        {
+            return Result<User>.Failure(ErrorBuilder.CreateApplication("Не вдалося залогінитись", $"Користувача не було знайдено по username: {command.Username} або email: {command.Email}"));
+        }
+        return Result<User>.Success(user);
+    }
+}

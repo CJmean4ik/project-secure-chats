@@ -12,10 +12,15 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Auth\Logout\" />
       <Folder Include="Auth\RefreshToken\" />
       <Folder Include="Pagination\" />
       <Folder Include="User\UserInfo\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="FluentValidation" Version="12.0.0" />
+      <PackageReference Include="MediatR" Version="14.0.0-beta-1" />
+      <PackageReference Include="MediatR.Extensions.Autofac.DependencyInjection" Version="12.0.0" />
     </ItemGroup>
 
 </Project>

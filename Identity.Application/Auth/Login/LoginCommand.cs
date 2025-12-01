@@ -1,8 +1,9 @@
 ﻿using Identity.Application.Contracts;
+using Shared.Result;
 
 namespace Identity.Application.Auth.Login;
 
-public class LoginCommand : ICommand
+public class LoginCommand : ICommand<Result>
 {
     public string? Username { get; set; }
     public string? Email    { get; set; }

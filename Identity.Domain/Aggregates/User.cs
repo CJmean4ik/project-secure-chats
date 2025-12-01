@@ -135,10 +135,8 @@ public class User : Entity
             RevokeRefreshToken(token.Id, fingerprint.IpAddress);
             return result;
         }
-
-        var hasManyActiveRefreshTokenForFingerprint =
-            _refreshTokens.Count(rt => rt.IsActive && rt.Fingerprint.Equals(fingerprint)) > 1;
-        if (hasManyActiveRefreshTokenForFingerprint)
+        
+        if (HasOneActiveRefreshTokenForFingerprint(fingerprint) == false)
         {
             RevokeAllRefreshTokens(fingerprint.IpAddress);
             return Result.Failure(ErrorBuilder.CreateDomain($"Валідація токену не пройшла", $"Декілька активних токенів для користувача {Username}"));
@@ -146,4 +144,6 @@ public class User : Entity
         
         return Result.Success();
     }
+    
+    public bool HasOneActiveRefreshTokenForFingerprint(DeviceFingerprint fingerprint) => _refreshTokens.Count(rt => rt.IsActive && rt.Fingerprint.Equals(fingerprint)) == 1;
 }
