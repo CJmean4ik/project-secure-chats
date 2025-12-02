@@ -142,14 +142,14 @@ public class UserGuardTests
     public void GetCurrentUserDeviceFingerprint_WhenAllDataExists_ReturnsSuccess()
     {
         //Arrange
-        var deviceId = Guid.NewGuid().ToString();
+        var deviceId = Guid.NewGuid();
         var ipAddress = "192.168.1.1";
         var userAgent = "Mozilla/5.0 Test Browser";
         
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()),
-            new("DeviceId", deviceId)
+            new("DeviceId", deviceId.ToString())
         };
         
         var identity = new ClaimsIdentity(claims, "Test");

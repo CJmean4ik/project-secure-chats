@@ -1,5 +1,6 @@
 ﻿using Identity.Application.Contracts;
 using Identity.Domain.Aggregates;
+using Identity.Domain.Entities;
 using Identity.Domain.ValueObjects;
 using Identity.Infrastructure.Context;
 using Identity.Infrastructure.Encryption.Password;
@@ -83,33 +84,37 @@ public class LoginHandler : ICommandHandler<LoginCommand, Result>
 
     private Result InitializeAuthenticationTokens(User user, out string jwtToken, out string refreshToken)
     {
-        var fingerprintResult = _userGuard.CreateDeviceFingerprint();
-        if(fingerprintResult.IsFailure)
+        jwtToken = null;
+        refreshToken = null;
+        
+        var getFingerprintResult = _userGuard.GetOrCreateDeviceFingerprint();
+        if (getFingerprintResult.IsFailure)
         {
-            jwtToken = null;
-            refreshToken = null;
-            return fingerprintResult;
+            return getFingerprintResult;
         }
-        var fingerprint = fingerprintResult.Value!;
+        var fingerprint = getFingerprintResult.Value!;
         
         var jwtTokenResult = _jwtProvider.GenerateAccessToken(user);
         if (jwtTokenResult.IsFailure)
         {
-            jwtToken = null;
-            refreshToken = null;
             return jwtTokenResult;
         }
         jwtToken = jwtTokenResult.Value!;
-
+        
         var refreshTokenResult = _jwtProvider.GenerateRefreshToken(user);
         if (refreshTokenResult.IsFailure)
         {
-            refreshToken = null;
             return refreshTokenResult;
         }
         refreshToken = refreshTokenResult.Value!;
-
+        
         var refreshTokenExpires = DateTime.UtcNow.AddDays(_cookiesOptions.Expires.RefreshTokenDays);
+        
+        var refreshResult = user.RevokeAllRefreshTokens(fingerprint.Fingerprint);
+        if(refreshResult.IsFailure)
+        {
+            return refreshResult;
+        }
         var result = user.CreateRefreshToken(refreshToken, fingerprint, refreshTokenExpires);
         if (result.IsFailure)
         {
@@ -138,7 +143,6 @@ public class LoginHandler : ICommandHandler<LoginCommand, Result>
         }
         
         var user = await _context.Users
-            .AsNoTracking()
             .Where(spec.ToExpression())
             .Include(i => i.RefreshTokens)
             .FirstOrDefaultAsync(cancellationToken);

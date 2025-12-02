@@ -25,6 +25,8 @@ public class CookiesGuard
     public Result RemoveJwtToken() => RemoveCookie(_guardOptions.JwtCookieName);
     
     public Result RemoveRefreshToken() => RemoveCookie(_guardOptions.RefreshTokenName);
+
+    public Result RemoveCsrfToken() => RemoveCookie(_guardOptions.CsrfTokenName);
     
     private Result RemoveCookie(string cookieName)
     {

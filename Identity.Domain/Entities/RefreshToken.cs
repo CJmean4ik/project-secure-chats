@@ -20,15 +20,14 @@ public class RefreshToken : Entity
     [Required(ErrorMessage = "ExpiresAt обов'язковий")]
     [FutureDate]
     public DateTime ExpiresAt { get; private set; }
-    
-    [IpAddress(ErrorMessage = "RevokedByIp некоректний")] public string? RevokedByIp            { get; private set; }
     [Required(ErrorMessage = "Fingerprint обов'язковий")]  public DeviceFingerprint Fingerprint { get; private set; }
     
+    public Guid? RevokedByDeviceId  { get; private set; }
     public DateTime? RevokedAt     { get; private set; }
     public Guid? ReplacedByTokenId { get; private set; }
     
     public bool IsActive => !IsRevoked && !IsExpired;
-    public bool IsRevoked => RevokedAt != null;
+    public bool IsRevoked => RevokedAt != null && RevokedByDeviceId != null;
     public bool IsExpired => DateTime.UtcNow >= ExpiresAt;
     
     //Navigation properties
@@ -48,13 +47,13 @@ public class RefreshToken : Entity
     //For EF
     protected  RefreshToken() {}
     
-    protected  RefreshToken(string tokenHash, DeviceFingerprint fingerprint, DateTime expiresAt, DateTime? revokedAt, string? revokedByIp, Guid? replacedByTokenId) : base()
+    protected  RefreshToken(string tokenHash, DeviceFingerprint fingerprint, DateTime expiresAt, DateTime? revokedAt, Guid? revokedByDeviceId, Guid? replacedByTokenId) : base()
     {
         TokenHash = tokenHash;
         Fingerprint = fingerprint;
         ExpiresAt = expiresAt;
         RevokedAt = revokedAt;
-        RevokedByIp = revokedByIp;
+        RevokedByDeviceId = revokedByDeviceId;
         ReplacedByTokenId = replacedByTokenId;
     }
     
@@ -65,7 +64,7 @@ public class RefreshToken : Entity
             fingerprint,
             expiresAt,
             revokedAt: null,
-            revokedByIp: null,
+            revokedByDeviceId: null,
             replacedByTokenId: null
         );
 
@@ -73,20 +72,20 @@ public class RefreshToken : Entity
         return result.IsSuccess ? Result<RefreshToken>.Success(refreshToken) : result.MapTo<RefreshToken>();
     }
     
-    public Result Revoke(string revokedByIp)
+    public Result Revoke(Guid revokedByDeviceId)
     {
         if(!IsActive) return Result.Failure(ErrorBuilder.CreateDomain("Неможливо провести revoke", "Токен вже не активний, ротація не можлива"));
         RevokedAt = DateTime.UtcNow;
-        RevokedByIp = revokedByIp;
+        RevokedByDeviceId = revokedByDeviceId;
         
         return Result.Success();
     }
     
-    public Result Rotate(string revokedByIp, Guid newTokenId)
+    public Result Rotate(Guid revokedByDeviceId, Guid newTokenId)
     {
         if (!IsActive) return Result.Failure(ErrorBuilder.CreateDomain("Ротація неможлива", "Токен неактивний" ));
 
-        Revoke(revokedByIp);
+        Revoke(revokedByDeviceId);
         ReplacedByTokenId = newTokenId;
 
         return Result.Success();

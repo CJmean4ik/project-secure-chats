@@ -41,42 +41,49 @@ public class UserGuard
     public Result<DeviceFingerprint> GetCurrentUserDeviceFingerprint()
     {
         var httpContext = _httpContextAccessor.HttpContext;
-        if (httpContext == null) return Result<DeviceFingerprint>.Failure(ErrorBuilder.CreateInfrastructure("Не вдалося отримати ідентифікатор пристрою поточного користувача", "HttpContextAccessor-у не вдалося отримати поточний контекст"));
-        var fingerprintClaim = httpContext.User.FindFirst(_guardOptions.DeviceIdName);
+        if (httpContext == null)
+            return Result<DeviceFingerprint>.Failure(ErrorBuilder.CreateInfrastructure(
+                "Не вдалося отримати ідентифікатор пристрою поточного користувача",
+                "HttpContextAccessor не зміг отримати HttpContext"));
+
+        var cookie = httpContext.Request.Cookies[_guardOptions.DeviceIdName];
+        var deviceId = string.IsNullOrWhiteSpace(cookie) ? Guid.Empty : Guid.Parse(cookie);
         
-        var fingerprint = fingerprintClaim?.Value;
-        if (string.IsNullOrWhiteSpace(fingerprint))
-        {
-            return Result<DeviceFingerprint>.Failure(ErrorBuilder.CreateInfrastructure("Fingerprint не знайдено", "Не вдалося знайти ідентифікатор пристрою у запиті"));
-        }
-        
-        var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-        var userAgent = httpContext.Request.Headers["User-Agent"].FirstOrDefault() ?? "unknown";
-        var deviceResult = DeviceFingerprint.Create(fingerprint, ip, userAgent);
-        
-        if (deviceResult.IsFailure) return deviceResult.MapTo<DeviceFingerprint>();
-        return Result<DeviceFingerprint>.Success(deviceResult.Value!);
+        if (deviceId == Guid.Empty)
+            return Result<DeviceFingerprint>.Failure(ErrorBuilder.CreateInfrastructure(
+                "Fingerprint не знайдено",
+                "Не вдалося знайти ідентифікатор пристрою у запиті"));
+
+        return CreateFingerprint(deviceId, httpContext);
     }
 
-    public Result<DeviceFingerprint> CreateDeviceFingerprint()
+    public Result<DeviceFingerprint> GetOrCreateDeviceFingerprint()
     {
         var httpContext = _httpContextAccessor.HttpContext;
-        if (httpContext == null) return Result<DeviceFingerprint>.Failure(ErrorBuilder.CreateInfrastructure("Не вдалося cтворити ідентифікатор пристрою поточного користувача", "HttpContextAccessor-у не вдалося отримати поточний контекст"));
-        var deviceId = Guid.NewGuid().ToString();
+        if (httpContext == null)
+            return Result<DeviceFingerprint>.Failure(ErrorBuilder.CreateInfrastructure(
+                "Не вдалося отримати ідентифікатор пристрою",
+                "HttpContextAccessor не зміг отримати HttpContext"));
+
+        var cookie = httpContext.Request.Cookies[_guardOptions.DeviceIdName]; 
+        var deviceId = string.IsNullOrWhiteSpace(cookie) ? Guid.Empty : Guid.Parse(cookie);
         
-        httpContext.Response.Cookies.Append(_guardOptions.DeviceIdName, deviceId,new CookieOptions
+        if (deviceId == Guid.Empty)
         {
-            SameSite = Enum.Parse<SameSiteMode>(_cookiesOptions.SameSite),
-            HttpOnly = _cookiesOptions.UseHttpOnly,
-            Secure = _cookiesOptions.Secure,
-            Expires = DateTime.UtcNow.AddDays(30)
-        });
-        var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-        var userAgent = httpContext.Request.Headers["User-Agent"].FirstOrDefault() ?? "unknown";
-        var deviceResult = DeviceFingerprint.Create(deviceId, ip, userAgent);
-        
-        if (deviceResult.IsFailure) return deviceResult.MapTo<DeviceFingerprint>();
-        return Result<DeviceFingerprint>.Success(deviceResult.Value!);
+            deviceId = Guid.NewGuid();
+            httpContext.Response.Cookies.Append(
+                _guardOptions.DeviceIdName,
+                deviceId.ToString(),
+                new CookieOptions
+                {
+                    SameSite = Enum.Parse<SameSiteMode>(_cookiesOptions.SameSite),
+                    HttpOnly = _cookiesOptions.UseHttpOnly,
+                    Secure = _cookiesOptions.Secure,
+                    Expires = DateTime.UtcNow.AddDays(30)
+                });
+        }
+
+        return CreateFingerprint(deviceId, httpContext);
     }
     
     public Result SetCsrfToken()
@@ -114,5 +121,17 @@ public class UserGuard
        
         var isValid = tokenFromCookies == tokenFromHeader;
         return isValid ? Result.Success() : Result.Failure(ErrorBuilder.CreateInfrastructure("Валідація CSRF не пройшла", "CSRF токен в заголовках відрізняється від того що в Cookies"));
+    }
+    
+    private Result<DeviceFingerprint> CreateFingerprint(Guid deviceId, HttpContext httpContext)
+    {
+        var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var userAgent = httpContext.Request.Headers["User-Agent"].FirstOrDefault() ?? "unknown";
+
+        var deviceResult = DeviceFingerprint.Create(deviceId, ip, userAgent);
+        if (deviceResult.IsFailure)
+            return deviceResult.MapTo<DeviceFingerprint>();
+
+        return Result<DeviceFingerprint>.Success(deviceResult.Value!);
     }
 }

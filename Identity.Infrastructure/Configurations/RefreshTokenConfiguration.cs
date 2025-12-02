@@ -19,7 +19,7 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
         builder.Property(x => x.TokenHash).IsRequired();
         builder.Property(x => x.ExpiresAt).IsRequired();
         
-        builder.Property(x => x.RevokedByIp);
+        builder.Property(x => x.RevokedByDeviceId);
         builder.Property(x => x.RevokedAt);
         builder.Property(x => x.ReplacedByTokenId);
         

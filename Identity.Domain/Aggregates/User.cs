@@ -33,6 +33,9 @@ public class User : Entity
     [Required] public FullName FullName { get; private set; }
     [Required] public Email Email { get; private set; }
     
+    
+    //TODO: Реализовать попытки логина 
+    
     public IReadOnlyCollection<RefreshToken> RefreshTokens => _refreshTokens.AsReadOnly();
     
     public static class Specs
@@ -76,33 +79,33 @@ public class User : Entity
         return Result.Success();
     }
     
-    public Result RevokeAllRefreshTokens(string ip)
+    public Result RevokeAllRefreshTokens(Guid deviceId)
     {
         var spec = RefreshToken.Specs.GetIsActiveSpecification();
         var allTokens = _refreshTokens.Where(spec.IsSatisfiedBy).ToList();
         foreach (var token in allTokens)
         {
-            token.Revoke(ip);
+            token.Revoke(deviceId);
         }
         return Result.Success();
     }
-    public Result RevokeRefreshToken(Guid id, string ip)
+    public Result RevokeRefreshToken(Guid deviceId, string ip)
     {
-        var spec = RefreshToken.Specs.GetByIdSpecification(id);
+        var spec = RefreshToken.Specs.GetByIdSpecification(deviceId);
         var refreshToken = _refreshTokens.FirstOrDefault(spec.IsSatisfiedBy);
-        if (refreshToken == null) return Result.Failure(ErrorBuilder.CreateDomain($"Refresh token по ідентифікатору {id} не знайдений",$"Не вдалося анулювати refreshToken у користувача {Username}"));
+        if (refreshToken == null) return Result.Failure(ErrorBuilder.CreateDomain($"Refresh token по ідентифікатору {deviceId} не знайдений",$"Не вдалося анулювати refreshToken у користувача {Username}"));
 
-        var result = refreshToken.Revoke(ip);
+        var result = refreshToken.Revoke(deviceId);
         return result;
     }
     
-    public Result RotateRefreshToken(Guid newTokenId, string ip)
+    public Result RotateRefreshToken(Guid newTokenId, Guid deviceId)
     {
         var spec = RefreshToken.Specs.GetByIdSpecification(newTokenId);
         var refreshToken = _refreshTokens.FirstOrDefault(spec.IsSatisfiedBy);
         if (refreshToken == null) return Result.Failure(ErrorBuilder.CreateDomain($"Refresh token по ідентифікатору {newTokenId} не знайдений",$"Не вдалося оновити refreshToken у користувача {Username}"));
 
-        var result = refreshToken.Rotate(ip, newTokenId);
+        var result = refreshToken.Rotate(deviceId, newTokenId);
         return result;
     }
     
@@ -113,12 +116,12 @@ public class User : Entity
         var allActiveTokensCount = allActiveTokens.Count();
         if (allActiveTokensCount == 0)
         {
-            RevokeAllRefreshTokens(fingerprint.IpAddress);
+            RevokeAllRefreshTokens(fingerprint.Fingerprint);
             return Result.Failure(ErrorBuilder.CreateDomain("Валідація токену не пройшла", "Юзер не має активного токена"));
         }
         if (allActiveTokensCount > 1)
         {
-            RevokeAllRefreshTokens(fingerprint.IpAddress);
+            RevokeAllRefreshTokens(fingerprint.Fingerprint);
             return Result.Failure(ErrorBuilder.CreateDomain("Валідація токену не пройшла", "Юзер має два активних токена"));
         }
 
@@ -138,7 +141,7 @@ public class User : Entity
         
         if (HasOneActiveRefreshTokenForFingerprint(fingerprint) == false)
         {
-            RevokeAllRefreshTokens(fingerprint.IpAddress);
+            RevokeAllRefreshTokens(fingerprint.Fingerprint);
             return Result.Failure(ErrorBuilder.CreateDomain($"Валідація токену не пройшла", $"Декілька активних токенів для користувача {Username}"));
         }
         

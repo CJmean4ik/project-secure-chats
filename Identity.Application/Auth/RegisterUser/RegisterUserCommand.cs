@@ -12,7 +12,4 @@ public class RegisterUserCommand : ICommand
     public string? FirstName           { get; set; }
     public string? MiddleName          { get; set; }
     public string? LastName            { get; set; }
-    public string? Fingerprint         { get; set; }
-    public string? IpAddress           { get; set; }
-    public string? UserAgent           { get; set; }
 }
