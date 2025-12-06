@@ -2,39 +2,42 @@
 using Identity.Domain.Aggregates;
 using Identity.Domain.Entities;
 using Identity.Domain.ValueObjects;
-using Identity.Infrastructure.Context;
 using Identity.Infrastructure.Encryption.Password;
 using Identity.Infrastructure.Guards;
 using Identity.Infrastructure.JWT;
 using Identity.Infrastructure.Options;
-using Microsoft.EntityFrameworkCore;
+using Identity.Infrastructure.Repositories;
 using Microsoft.Extensions.Options;
 using Shared.Abstractions;
 using Shared.Errors;
 using Shared.Extensions;
 using Shared.Result;
+using Shared.UnitOfWork;
 
 namespace Identity.Application.Auth.Login;
 
 public class LoginHandler : ICommandHandler<LoginCommand, Result>
 {
-    private readonly IdentityDbContext _context;
+    private readonly IUserRepository _userRepository;
     private readonly IPaswordHasher _passwordHasher;
     private readonly UserGuard _userGuard;
     private readonly IJwtProvider<User> _jwtProvider;
     private readonly CookiesGuard _cookiesGuard;
     private readonly CookiesOptions _cookiesOptions;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public LoginHandler(IdentityDbContext context,
-        IPaswordHasher passwordHasher, 
+    public LoginHandler(IPaswordHasher passwordHasher, 
         UserGuard userGuard,
         IJwtProvider<User> jwtProvider,
-        IOptions<CookiesOptions> cookiesOptions, CookiesGuard cookiesGuard)
+        IOptions<CookiesOptions> cookiesOptions, CookiesGuard cookiesGuard,
+        IUserRepository userRepository,
+        IUnitOfWork unitOfWork)
     {
-        _context = context;
         _passwordHasher = passwordHasher;
         _jwtProvider = jwtProvider;
         _cookiesGuard = cookiesGuard;
+        _userRepository = userRepository;
+        _unitOfWork = unitOfWork;
         _cookiesOptions = cookiesOptions.Value;
         _userGuard = userGuard;
     }
@@ -51,7 +54,7 @@ public class LoginHandler : ICommandHandler<LoginCommand, Result>
         var initResult = InitializeAuthenticationTokens(user, out var jwtToken, out var refreshToken);
         if (initResult.IsFailure) return initResult;
         
-        await _context.SaveChangesAsync(cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         
         var setResult = SetAuthenticationTokensInCookies(jwtToken, refreshToken);
         if (setResult.IsFailure) return setResult;
@@ -142,15 +145,12 @@ public class LoginHandler : ICommandHandler<LoginCommand, Result>
             return Result<User>.Failure(ErrorBuilder.CreateApplication("Не вдалося залогінитись", "Не вдалося отримати юзера по username або email"));
         }
         
-        var user = await _context.Users
-            .Where(spec.ToExpression())
-            .Include(i => i.RefreshTokens)
-            .FirstOrDefaultAsync(cancellationToken);
-        
-        if (user == null)
+        var userResult = await _userRepository.GetUserWithRefreshTokenBySpecAsync(spec, RefreshToken.Specs.GetIsActiveSpecification(), cancellationToken);
+        if (userResult.IsFailure)
         {
             return Result<User>.Failure(ErrorBuilder.CreateApplication("Не вдалося залогінитись", $"Користувача не було знайдено по username: {command.Username} або email: {command.Email}"));
         }
-        return Result<User>.Success(user);
+
+        return userResult;
     }
 }

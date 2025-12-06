@@ -1,10 +1,13 @@
 ﻿using Identity.Application.Contracts;
 using Identity.Domain.Aggregates;
+using Identity.Domain.Entities;
 using Identity.Infrastructure.Context;
 using Identity.Infrastructure.Guards;
+using Identity.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Shared.Errors;
 using Shared.Result;
+using Shared.UnitOfWork;
 
 namespace Identity.Application.Auth.Logout;
 
@@ -12,13 +15,14 @@ public class LogoutHandler : IQueryHandler<LogoutQuery, Result>
 {
     private readonly UserGuard _userGuard;
     private readonly CookiesGuard _cookiesGuard;
-    private readonly IdentityDbContext _context;
-
-    public LogoutHandler(UserGuard userGuard, IdentityDbContext context, CookiesGuard cookiesGuard)
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IUserRepository _userRepository;
+    public LogoutHandler(UserGuard userGuard, CookiesGuard cookiesGuard, IUnitOfWork unitOfWork, IUserRepository userRepository)
     {
         _userGuard = userGuard;
-        _context = context;
         _cookiesGuard = cookiesGuard;
+        _unitOfWork = unitOfWork;
+        _userRepository = userRepository;
     }
 
     public async Task<Result> HandleAsync(LogoutQuery query, CancellationToken cancellationToken)
@@ -38,18 +42,18 @@ public class LogoutHandler : IQueryHandler<LogoutQuery, Result>
         var fingerprint = fingerprintResult.Value!;
         
         var spec = User.Specs.GetByIdSpecification(userId);
-        var user = await _context.Users
-            .Where(spec.ToExpression())
-            .Include(i => i.RefreshTokens)
-            .FirstOrDefaultAsync(cancellationToken);
         
-        if(user == null)
+        var userResult = await _userRepository.GetUserWithRefreshTokenBySpecAsync(spec, RefreshToken.Specs.GetIsActiveSpecification(), cancellationToken);
+        
+        if(userResult.IsFailure)
         {
             return Result.Failure(ErrorBuilder.CreateApplication("Не вдалося вийти з акаунту", "Не вдалося знайти користувач для виходу з акаунту"));
         }
+
+        var user = userResult.Value!;
         user.RevokeAllRefreshTokens(fingerprint.Fingerprint);
 
-        await _context.SaveChangesAsync(cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         
         _cookiesGuard.RemoveJwtToken();
         _cookiesGuard.RemoveCsrfToken();

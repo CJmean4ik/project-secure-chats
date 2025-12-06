@@ -6,6 +6,7 @@ using Identity.Infrastructure.Extensions;
 using Identity.Infrastructure.Guards;
 using Identity.Infrastructure.JWT;
 using Identity.Infrastructure.Options;
+using Identity.Infrastructure.Repositories;
 using Identity.Infrastructure.UoW;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -40,6 +41,7 @@ public static class IdentityInfrastructureRegister
         services.AddScoped<IJwtProvider<User>, JwtProvider>();
         services.AddScoped<IСsrfTokenGenerator, СsrfTokenGenerator>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IUserRepository, UserRepository>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).ApplyJwtAuthenticationSetting(builder);
     }
