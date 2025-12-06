@@ -12,6 +12,13 @@ namespace Identity.Domain.Aggregates;
 
 public class User : Entity
 {
+    public const int MAX_LOGIN_ATTEMPTS = 5;
+    public static readonly TimeSpan[] BLOCKED_STEPS =
+    [
+        TimeSpan.FromMinutes(5),
+        TimeSpan.FromHours(1),
+        TimeSpan.FromDays(1)
+    ];
     private readonly List<RefreshToken> _refreshTokens = new List<RefreshToken>();
     
     [Required(ErrorMessage = "Username обов'язковий")]
@@ -33,9 +40,14 @@ public class User : Entity
     [Required] public FullName FullName { get; private set; }
     [Required] public Email Email { get; private set; }
     
+    public int FailedLoginCount { get; private set; }
+
+    public bool IsBlocked { get; private set; }
+
+    public DateTime? BlockedUntil { get; private set; }
     
-    //TODO: Реализовать попытки логина 
-    
+    public int BlockedCount { get; private set; }
+
     public IReadOnlyCollection<RefreshToken> RefreshTokens => _refreshTokens.AsReadOnly();
     
     public static class Specs
@@ -89,6 +101,7 @@ public class User : Entity
         }
         return Result.Success();
     }
+    
     public Result RevokeRefreshToken(Guid deviceId, string ip)
     {
         var spec = RefreshToken.Specs.GetByIdSpecification(deviceId);
@@ -149,4 +162,26 @@ public class User : Entity
     }
     
     public bool HasOneActiveRefreshTokenForFingerprint(DeviceFingerprint fingerprint) => _refreshTokens.Count(rt => rt.IsActive && rt.Fingerprint.Equals(fingerprint)) == 1;
+
+    public void IncreaseFailureCount()
+    {
+        FailedLoginCount += 1;
+
+        if (FailedLoginCount == MAX_LOGIN_ATTEMPTS)
+        {
+            IsBlocked = true;
+            FailedLoginCount = 0;
+            BlockedCount = Math.Min(BlockedCount + 1, BLOCKED_STEPS.Length);
+            BlockedUntil = DateTime.UtcNow.Add(BLOCKED_STEPS[BlockedCount - 1]);
+        }
+    }
+
+    public void SuccessLogin()
+    {
+        IsBlocked = false;
+        FailedLoginCount = 0;
+        BlockedUntil = DateTime.UtcNow;
+        BlockedCount = Math.Max(0, BlockedCount - 1);
+    }
+    
 }

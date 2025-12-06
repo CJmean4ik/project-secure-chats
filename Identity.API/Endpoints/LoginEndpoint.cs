@@ -2,23 +2,28 @@
 using Identity.API.Requests;
 using Identity.API.Responses;
 using Identity.Application.Auth.Login;
+using Identity.Infrastructure.Options;
 using MediatR;
+using Microsoft.Extensions.Options;
 
 namespace Identity.API.Endpoints;
 
 public class LoginEndpoint : Endpoint<LoginRequest>
 {
     private readonly IMediator _mediator;
+    private readonly GuardOptions _guardOptions;
 
-    public LoginEndpoint(IMediator mediator)
+    public LoginEndpoint(IMediator mediator, IOptions<GuardOptions> guardOptions)
     {
         _mediator = mediator;
+        _guardOptions = guardOptions.Value;
     }
 
     public override void Configure()
     {
         Post("api/v1/user/login");
         AllowAnonymous();
+        Throttle(hitLimit: 5, durationSeconds: 300, _guardOptions.DeviceIdName);
     }
 
     public override async Task HandleAsync(LoginRequest request, CancellationToken ct)

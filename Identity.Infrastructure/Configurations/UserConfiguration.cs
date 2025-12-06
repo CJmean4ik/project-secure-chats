@@ -48,5 +48,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(p => p.Username).IsUnique();
+        
+        builder.Property(x => x.IsBlocked);
+        builder.Property(x => x.BlockedUntil);
+        builder.Property(x => x.BlockedCount);
+        builder.Property(x => x.FailedLoginCount);
     }
 }

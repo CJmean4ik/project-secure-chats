@@ -44,7 +44,13 @@ public class LoginHandler : ICommandHandler<LoginCommand, Result>
         
         var user = userResult.Value!;
         var mathResult = _passwordHasher.DoesPasswordMath(command.Password, user.PasswordHash);
-        if (mathResult.IsFailure) return mathResult;
+        if (mathResult.IsFailure)
+        {
+            user.IncreaseFailureCount();
+            await _unitOfWork.SaveChangesAsync(user.Id, cancellationToken);
+            return mathResult;
+        }
+        user.SuccessLogin();
         
         var initResult = _cookieService.InitializeAuthenticationTokens(user, out var jwtToken, out var refreshToken);
         if (initResult.IsFailure) return initResult;

@@ -19,7 +19,7 @@ public class GlobalExceptionHandler
     {
         try
         {
-            await _next.Invoke(context);
+            await _next(context);
         }
         catch (Exception ex)
         {
@@ -37,13 +37,24 @@ public class GlobalExceptionHandler
                 IsSuccess = false,
                 Error = errorObject
             };
-            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-            await context.Response.WriteAsJsonAsync(response, new JsonSerializerOptions
+
+            if (!context.Response.HasStarted)
             {
-                Converters = { new JsonStringEnumConverter() },
-                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-                WriteIndented = true
-            });
+                context.Response.Clear();
+                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                context.Response.ContentType = "application/json";
+
+                await context.Response.WriteAsJsonAsync(response, new JsonSerializerOptions
+                {
+                    Converters = { new JsonStringEnumConverter() },
+                    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+                    WriteIndented = true
+                });
+            }
+            else
+            {
+               
+            }
         }
     }
 }

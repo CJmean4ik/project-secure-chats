@@ -53,6 +53,12 @@ public class UserRepository : IUserRepository
         {
             return Result<User>.Failure(ErrorBuilder.CreateInfrastructure("Не вдалося знайти користувача", "Користувач по специфікації не був знайдений"));
         }
+
+        if (user.BlockedUntil > DateTime.UtcNow && user.IsBlocked == true)
+        {
+            return Result<User>.Failure(ErrorBuilder.CreateInfrastructure("Користувач знайдений", "Користувач був знайдений в базі, проте він заблокований через перевищу кількість невдалих спроб"));
+        }
+        
         return Result<User>.Success(user);
     }
 }
