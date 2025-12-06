@@ -10,7 +10,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
     {
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
-
+        
         builder.Property(x => x.CreatedBy);
         builder.Property(x => x.CreatedOn);
         builder.Property(x => x.ModifiedBy);
@@ -23,6 +23,8 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.OwnsOne(x => x.Email, navigationBuilder =>
         {
+            navigationBuilder.WithOwner().HasForeignKey("Id");
+            
             navigationBuilder.Property(p => p.Mail)
                 .HasColumnName("Email")
                 .IsRequired();
@@ -32,6 +34,8 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         
         builder.OwnsOne(x => x.FullName, navigationBuilder =>
         {
+            navigationBuilder.WithOwner().HasForeignKey("Id");
+            
             navigationBuilder.Property(p => p.FirstName)
                 .HasColumnName("FirstName")
                 .IsRequired();

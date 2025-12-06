@@ -16,7 +16,7 @@ public static class JwtExtensions
         authenticationBuilder.AddJwtBearer(options =>
         {
             var jwtOptions = hostApplicationBuilder.Configuration.GetSection("JwtOptions").Get<JwtOptions>(); 
-            var guardOptions = hostApplicationBuilder.Configuration.GetSection("JwtOptions").Get<GuardOptions>(); 
+            var guardOptions = hostApplicationBuilder.Configuration.GetSection("GuardOptions").Get<GuardOptions>(); 
             if (jwtOptions == null || guardOptions == null) throw new InvalidOperationException("JWT settings are not configured");
 
             options.Events = new JwtBearerEvents

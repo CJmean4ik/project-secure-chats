@@ -9,10 +9,10 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Identity.Infrastructure.Migrations
+namespace Identity.Infrastructure.Migration
 {
     [DbContext(typeof(IdentityDbContext))]
-    [Migration("20251123140908_Initial")]
+    [Migration("20251206095332_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -96,8 +96,8 @@ namespace Identity.Infrastructure.Migrations
                     b.Property<DateTime?>("RevokedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("RevokedByIp")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid?>("RevokedByDeviceId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("TokenHash")
                         .IsRequired()
@@ -114,14 +114,14 @@ namespace Identity.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("RefreshToken");
+                    b.ToTable("RefreshTokens");
                 });
 
             modelBuilder.Entity("Identity.Domain.Aggregates.User", b =>
                 {
                     b.OwnsOne("Identity.Domain.ValueObjects.Email", "Email", b1 =>
                         {
-                            b1.Property<Guid>("UserId")
+                            b1.Property<Guid>("Id")
                                 .HasColumnType("uniqueidentifier");
 
                             b1.Property<string>("Mail")
@@ -129,7 +129,7 @@ namespace Identity.Infrastructure.Migrations
                                 .HasColumnType("nvarchar(450)")
                                 .HasColumnName("Email");
 
-                            b1.HasKey("UserId");
+                            b1.HasKey("Id");
 
                             b1.HasIndex("Mail")
                                 .IsUnique();
@@ -137,12 +137,12 @@ namespace Identity.Infrastructure.Migrations
                             b1.ToTable("Users");
 
                             b1.WithOwner()
-                                .HasForeignKey("UserId");
+                                .HasForeignKey("Id");
                         });
 
                     b.OwnsOne("Identity.Domain.ValueObjects.FullName", "FullName", b1 =>
                         {
-                            b1.Property<Guid>("UserId")
+                            b1.Property<Guid>("Id")
                                 .HasColumnType("uniqueidentifier");
 
                             b1.Property<string>("FirstName")
@@ -162,12 +162,12 @@ namespace Identity.Infrastructure.Migrations
                                 .HasColumnType("nvarchar(50)")
                                 .HasColumnName("MiddleName");
 
-                            b1.HasKey("UserId");
+                            b1.HasKey("Id");
 
                             b1.ToTable("Users");
 
                             b1.WithOwner()
-                                .HasForeignKey("UserId");
+                                .HasForeignKey("Id");
                         });
 
                     b.Navigation("Email")
@@ -187,13 +187,12 @@ namespace Identity.Infrastructure.Migrations
 
                     b.OwnsOne("Identity.Domain.ValueObjects.DeviceFingerprint", "Fingerprint", b1 =>
                         {
-                            b1.Property<Guid>("RefreshTokenId")
+                            b1.Property<Guid>("Id")
                                 .HasColumnType("uniqueidentifier");
 
-                            b1.Property<string>("Fingerprint")
-                                .IsRequired()
+                            b1.Property<Guid>("Fingerprint")
                                 .HasMaxLength(100)
-                                .HasColumnType("nvarchar(100)")
+                                .HasColumnType("uniqueidentifier")
                                 .HasColumnName("Fingerprint");
 
                             b1.Property<string>("IpAddress")
@@ -207,12 +206,12 @@ namespace Identity.Infrastructure.Migrations
                                 .HasColumnType("nvarchar(500)")
                                 .HasColumnName("UserAgent");
 
-                            b1.HasKey("RefreshTokenId");
+                            b1.HasKey("Id");
 
-                            b1.ToTable("RefreshToken");
+                            b1.ToTable("RefreshTokens");
 
                             b1.WithOwner()
-                                .HasForeignKey("RefreshTokenId");
+                                .HasForeignKey("Id");
                         });
 
                     b.Navigation("Fingerprint")

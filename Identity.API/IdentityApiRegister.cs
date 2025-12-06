@@ -9,11 +9,11 @@ public static class IdentityApiRegister
     public static void AddIdentityInApiDependencies(this IHostApplicationBuilder builder)
     {
         var services = builder.Services;
-        services.AddFastEndpoints();
+       // services.AddFastEndpoints();
     }
 
     public static void UseIdentityInApiDependencies(this IApplicationBuilder app)
     {
-        app.UseFastEndpoints();
+        //app.UseFastEndpoints();
     }
 }
