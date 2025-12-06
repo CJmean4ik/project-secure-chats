@@ -1,3 +1,5 @@
-﻿namespace Identity.Application.Contracts;
+﻿using MediatR;
 
-public interface IQuery<TResponse> { }
+namespace Identity.Application.Contracts;
+
+public interface IQuery<TResponse> : IRequest<TResponse> { }

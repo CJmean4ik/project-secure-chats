@@ -25,6 +25,11 @@ public class LogoutHandler : IQueryHandler<LogoutQuery, Result>
         _userRepository = userRepository;
     }
 
+    public async Task<Result> Handle(LogoutQuery request, CancellationToken cancellationToken)
+    {
+        return await HandleAsync(request, cancellationToken);
+    }
+
     public async Task<Result> HandleAsync(LogoutQuery query, CancellationToken cancellationToken)
     {
         var userIdResult  = _userGuard.GetCurrentUserId();

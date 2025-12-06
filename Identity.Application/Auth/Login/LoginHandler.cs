@@ -42,7 +42,7 @@ public class LoginHandler : ICommandHandler<LoginCommand, Result>
         _userGuard = userGuard;
     }
 
-    public async Task<Result> HandleAsync(LoginCommand command, CancellationToken cancellationToken)
+    public async Task<Result> Handle(LoginCommand command, CancellationToken cancellationToken)
     {
         var userResult  = await GetUserByUsernameOrEmailAsync(command, cancellationToken);
         if (userResult.IsFailure) return userResult;

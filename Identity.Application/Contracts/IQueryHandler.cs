@@ -1,7 +1,8 @@
-﻿namespace Identity.Application.Contracts;
+﻿using MediatR;
 
-public interface IQueryHandler<in TQuery, TResponse>
+namespace Identity.Application.Contracts;
+
+public interface IQueryHandler<in TQuery, TResponse> : IRequestHandler<TQuery, TResponse>
     where TQuery : IQuery<TResponse>
 {
-    Task<TResponse> HandleAsync(TQuery query, CancellationToken cancellationToken);
 }
