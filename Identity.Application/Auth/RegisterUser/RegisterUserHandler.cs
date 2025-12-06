@@ -58,7 +58,8 @@ public class RegisterUserHandler : ICommandHandler<RegisterUserCommand, Result>
             return initializeResult;
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _userRepository.AddUserAsync(user, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(user.Id, cancellationToken);
         
         var setResult = _cookieService.SetAuthenticationTokensInCookies(jwtToken, refreshToken);
         if (setResult.IsFailure)
@@ -69,33 +70,45 @@ public class RegisterUserHandler : ICommandHandler<RegisterUserCommand, Result>
         return Result.Success();
     }
     
-    private async Task<Result<User>> GetUserByUsernameOrEmailAsync(RegisterUserCommand command, CancellationToken cancellationToken)
+    private async Task<Result> GetUserByUsernameOrEmailAsync(RegisterUserCommand command, CancellationToken cancellationToken)
     {
-        Specification<User>? spec = null;
-        if (!string.IsNullOrWhiteSpace(command.Email))
-        {
-            var email = Email.Create(command.Email);
-            if (email.IsFailure) return email.MapTo<User>();
-            spec = User.Specs.GetByEmailSpecification(email.Value!);
-        }
-        if (!string.IsNullOrWhiteSpace(command.Username))
-        {
-            spec = User.Specs.GetUsernameSpecification(command.Username);
-        }
+        var spec = GetSpecByUserNameOrEmail(command);
         if (spec == null)
         {
-            return Result<User>.Failure(ErrorBuilder.CreateApplication("Не вдалося створити аккаунт", "Не вдалося отримати юзера по username або email"));
+            return Result.Failure(ErrorBuilder.CreateApplication("Не вдалося створити аккаунт", "Не вдалося отримати юзера по username або email"));
         }
         
         var userResult = await _userRepository.GetUserWithRefreshTokenBySpecAsync(spec, RefreshToken.Specs.GetIsActiveSpecification(), cancellationToken);
         if (userResult.IsSuccess)
         {
-            return Result<User>.Failure(ErrorBuilder.CreateApplication("Не вдалося створити аккаунт", $"Користувач за таким username: {command.Username} або email: {command.Email} вже існує"));
+            return Result.Failure(ErrorBuilder.CreateApplication("Не вдалося створити аккаунт", $"Користувач за таким username: {command.Username} або email: {command.Email} вже існує"));
         }
 
-        return userResult;
+        return Result.Success();
     }
 
+    private Specification<User>? GetSpecByUserNameOrEmail(RegisterUserCommand command)
+    {
+        Specification<User>? spec = null;
+        
+        if (!string.IsNullOrWhiteSpace(command.Email))
+        {
+            var email = Email.Create(command.Email);
+            if (email.IsSuccess)
+            {
+                spec = User.Specs.GetByEmailSpecification(email.Value!);
+            }
+        }
+        
+        if (!string.IsNullOrWhiteSpace(command.Username))
+        {
+            var userSpec = User.Specs.GetUsernameSpecification(command.Username);
+            spec = spec is null ? userSpec : spec.Or(userSpec);
+        }
+
+        return spec;
+    }
+        
     private Result<(FullName FullName, Email Email)> CreateUserContactData(RegisterUserCommand command)
     {
         var fullnameResult = FullName.Create(command.FirstName, command.LastName, command.MiddleName);

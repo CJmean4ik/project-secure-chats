@@ -3,7 +3,7 @@ using Shared.Result;
 
 namespace Identity.Application.Auth.Logout;
 
-public class LogoutQuery : IQuery<Result>
+public class LogoutCommand: ICommand<Result>
 {
     
 }

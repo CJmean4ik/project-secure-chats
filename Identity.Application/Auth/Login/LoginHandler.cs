@@ -49,7 +49,7 @@ public class LoginHandler : ICommandHandler<LoginCommand, Result>
         var initResult = _cookieService.InitializeAuthenticationTokens(user, out var jwtToken, out var refreshToken);
         if (initResult.IsFailure) return initResult;
         
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _unitOfWork.SaveChangesAsync(user.Id, cancellationToken);
         
         var setResult = _cookieService.SetAuthenticationTokensInCookies(jwtToken, refreshToken);
         if (setResult.IsFailure) return setResult;

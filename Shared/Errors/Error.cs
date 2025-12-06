@@ -1,4 +1,6 @@
-﻿namespace Shared.Errors;
+﻿using System.Text.Json;
+
+namespace Shared.Errors;
 
 public class Error
 {

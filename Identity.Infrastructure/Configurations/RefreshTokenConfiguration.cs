@@ -25,8 +25,6 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
         
         builder.OwnsOne(x => x.Fingerprint, navigationBuilder =>
         {
-            navigationBuilder.WithOwner().HasForeignKey("Id");
-            
             navigationBuilder.Property(p => p.Fingerprint)
                 .HasColumnName("Fingerprint")
                 .IsRequired();

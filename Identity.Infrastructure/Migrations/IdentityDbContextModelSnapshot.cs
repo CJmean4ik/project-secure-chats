@@ -4,19 +4,16 @@ using Identity.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Identity.Infrastructure.Migration
+namespace Identity.Infrastructure.Migrations
 {
     [DbContext(typeof(IdentityDbContext))]
-    [Migration("20251206095332_Initial")]
-    partial class Initial
+    partial class IdentityDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -121,7 +118,7 @@ namespace Identity.Infrastructure.Migration
                 {
                     b.OwnsOne("Identity.Domain.ValueObjects.Email", "Email", b1 =>
                         {
-                            b1.Property<Guid>("Id")
+                            b1.Property<Guid>("UserId")
                                 .HasColumnType("uniqueidentifier");
 
                             b1.Property<string>("Mail")
@@ -129,7 +126,7 @@ namespace Identity.Infrastructure.Migration
                                 .HasColumnType("nvarchar(450)")
                                 .HasColumnName("Email");
 
-                            b1.HasKey("Id");
+                            b1.HasKey("UserId");
 
                             b1.HasIndex("Mail")
                                 .IsUnique();
@@ -137,12 +134,12 @@ namespace Identity.Infrastructure.Migration
                             b1.ToTable("Users");
 
                             b1.WithOwner()
-                                .HasForeignKey("Id");
+                                .HasForeignKey("UserId");
                         });
 
                     b.OwnsOne("Identity.Domain.ValueObjects.FullName", "FullName", b1 =>
                         {
-                            b1.Property<Guid>("Id")
+                            b1.Property<Guid>("UserId")
                                 .HasColumnType("uniqueidentifier");
 
                             b1.Property<string>("FirstName")
@@ -162,12 +159,12 @@ namespace Identity.Infrastructure.Migration
                                 .HasColumnType("nvarchar(50)")
                                 .HasColumnName("MiddleName");
 
-                            b1.HasKey("Id");
+                            b1.HasKey("UserId");
 
                             b1.ToTable("Users");
 
                             b1.WithOwner()
-                                .HasForeignKey("Id");
+                                .HasForeignKey("UserId");
                         });
 
                     b.Navigation("Email")
@@ -187,7 +184,7 @@ namespace Identity.Infrastructure.Migration
 
                     b.OwnsOne("Identity.Domain.ValueObjects.DeviceFingerprint", "Fingerprint", b1 =>
                         {
-                            b1.Property<Guid>("Id")
+                            b1.Property<Guid>("RefreshTokenId")
                                 .HasColumnType("uniqueidentifier");
 
                             b1.Property<Guid>("Fingerprint")
@@ -206,12 +203,12 @@ namespace Identity.Infrastructure.Migration
                                 .HasColumnType("nvarchar(500)")
                                 .HasColumnName("UserAgent");
 
-                            b1.HasKey("Id");
+                            b1.HasKey("RefreshTokenId");
 
                             b1.ToTable("RefreshTokens");
 
                             b1.WithOwner()
-                                .HasForeignKey("Id");
+                                .HasForeignKey("RefreshTokenId");
                         });
 
                     b.Navigation("Fingerprint")

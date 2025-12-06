@@ -16,7 +16,7 @@ public class UserByEmailSpecification : Specification<User>
 
     public override Expression<Func<User, bool>> ToExpression()
     {
-        return user => user.Email.Equals(_email);
+        return user => user.Email.Mail == _email.Mail;
     }
     
     public override bool IsSatisfiedBy(User entity)

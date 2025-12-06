@@ -12,10 +12,8 @@ public class Program
         builder.AddIdentityAssemblyModule();
         
         var app = builder.Build();
-
-        app.MapGet("/", () => "Hello World!");
         
-        app.UseIdentityInApiDependencies();
+        app.UseIdentityAssemblyModule();
         
         app.Run();
     }

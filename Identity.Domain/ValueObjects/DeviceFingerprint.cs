@@ -8,10 +8,6 @@ namespace Identity.Domain.ValueObjects;
 
 public class DeviceFingerprint : ValueObject
 {
-    [Required(ErrorMessage = "Fingerprint обов'язковий")]
-    [StringLength(100, MinimumLength = 10, ErrorMessage = "Fingerprint повинен містити від 10 до 100 символів")]
-    public Guid Fingerprint { get; private set; }
-
     [Required(ErrorMessage = "IP Address обов'язковий")]
     [IpAddress]
     public string IpAddress { get; private set; }
@@ -19,6 +15,8 @@ public class DeviceFingerprint : ValueObject
     [Required(ErrorMessage = "User Agent обов'язковий")]
     [StringLength(500, MinimumLength = 5, ErrorMessage = "User Agent повинен містити від 5 до 500 символів")]
     public string UserAgent { get; private set; }
+    
+    [Required(ErrorMessage = "Fingerprint обов'язковий")] public Guid Fingerprint { get; private set; }
 
     //For EF
     protected DeviceFingerprint() { }

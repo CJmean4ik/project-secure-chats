@@ -1,6 +1,35 @@
-﻿namespace Identity.API.Endpoints;
+﻿using FastEndpoints;
+using Identity.API.Responses;
+using Identity.Application.Auth.Logout;
+using MediatR;
+using Microsoft.AspNetCore.Http;
 
-public class LogoutEndpoint
+namespace Identity.API.Endpoints;
+
+public class LogoutEndpoint : EndpointWithoutRequest
 {
-    
+    private readonly IMediator _mediator;
+
+    public LogoutEndpoint(IMediator mediator)
+    {
+        _mediator = mediator;
+    }
+
+    public override void Configure()
+    {
+        Get("api/v1/user/logout");
+    }
+
+    public override async Task HandleAsync(CancellationToken ct)
+    {
+        var result = await _mediator.Send(new LogoutCommand(), ct);
+        if (result.IsFailure)
+        {
+            var errorResponse = BaseResponse.CreateError(result.Error!, "Виникли помилки під час виходу з аккаунту користувача");
+            await Send.ResponseAsync(errorResponse,400, ct);
+        }
+        
+        var successResponse = BaseResponse.CreateSuccess();
+        await  Send.ResponseAsync(successResponse,200, ct);
+    }
 }

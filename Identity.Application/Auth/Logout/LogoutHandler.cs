@@ -11,7 +11,7 @@ using Shared.UnitOfWork;
 
 namespace Identity.Application.Auth.Logout;
 
-public class LogoutHandler : IQueryHandler<LogoutQuery, Result>
+public class LogoutHandler : ICommandHandler<LogoutCommand, Result>
 {
     private readonly UserGuard _userGuard;
     private readonly CookiesGuard _cookiesGuard;
@@ -25,12 +25,12 @@ public class LogoutHandler : IQueryHandler<LogoutQuery, Result>
         _userRepository = userRepository;
     }
 
-    public async Task<Result> Handle(LogoutQuery request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(LogoutCommand request, CancellationToken cancellationToken)
     {
         return await HandleAsync(request, cancellationToken);
     }
 
-    public async Task<Result> HandleAsync(LogoutQuery query, CancellationToken cancellationToken)
+    public async Task<Result> HandleAsync(LogoutCommand query, CancellationToken cancellationToken)
     {
         var userIdResult  = _userGuard.GetCurrentUserId();
         if (userIdResult.IsFailure)
@@ -47,9 +47,7 @@ public class LogoutHandler : IQueryHandler<LogoutQuery, Result>
         var fingerprint = fingerprintResult.Value!;
         
         var spec = User.Specs.GetByIdSpecification(userId);
-        
         var userResult = await _userRepository.GetUserWithRefreshTokenBySpecAsync(spec, RefreshToken.Specs.GetIsActiveSpecification(), cancellationToken);
-        
         if(userResult.IsFailure)
         {
             return Result.Failure(ErrorBuilder.CreateApplication("Не вдалося вийти з акаунту", "Не вдалося знайти користувач для виходу з акаунту"));

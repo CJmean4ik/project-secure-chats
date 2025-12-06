@@ -8,5 +8,7 @@ public interface IUnitOfWork
     
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
     
+    Task SaveChangesAsync(Guid userId, CancellationToken cancellationToken = default);
+    
     Task RollbackTransactionAsync(CancellationToken cancellationToken = default);
 }

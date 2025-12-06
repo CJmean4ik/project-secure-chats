@@ -5,6 +5,7 @@ using System.Text;
 using Identity.Domain.Aggregates;
 using Identity.Infrastructure.Options;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 using Shared.Result;
 
 namespace Identity.Infrastructure.JWT;
@@ -22,6 +23,9 @@ public class JwtProvider : IJwtProvider<User>
 
     public Result<string> GenerateAccessToken(User user)
     {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.SecretKey));
+        var credentials  = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -30,7 +34,7 @@ public class JwtProvider : IJwtProvider<User>
         };
 
         var expiration = DateTime.UtcNow.AddMinutes(_jwtOptions.ExpiryInMinutes);
-        var jwtSecurityToken = new JwtSecurityToken(audience: _jwtOptions.Audience, issuer: _jwtOptions.Issuer, expires: expiration, claims: claims);
+        var jwtSecurityToken = new JwtSecurityToken(audience: _jwtOptions.Audience, issuer: _jwtOptions.Issuer, expires: expiration, claims: claims, signingCredentials: credentials);
         var handler = new JwtSecurityTokenHandler();
         var token = handler.WriteToken(jwtSecurityToken);
         return Result<string>.Success(token);

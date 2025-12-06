@@ -17,9 +17,10 @@ public class UserRepository : IUserRepository
         _context = context;
     }
 
-    public Task<Result> AddUserAsync(User user, CancellationToken cancellationToken)
+    public async Task<Result> AddUserAsync(User user, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        await _context.Users.AddAsync(user, cancellationToken);
+        return Result.Success();
     }
 
     public async Task<Result<User>> GetUserBySpecAsync(Specification<User> specification, CancellationToken cancellationToken)
@@ -44,7 +45,6 @@ public class UserRepository : IUserRepository
         
         return Result<User>.Success(user);
     }
-
 
     private async Task<Result<User>> GetInnerUserBySpecificationAsync(Specification<User> specification, CancellationToken cancellationToken)
     {

@@ -23,8 +23,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.OwnsOne(x => x.Email, navigationBuilder =>
         {
-            navigationBuilder.WithOwner().HasForeignKey("Id");
-            
             navigationBuilder.Property(p => p.Mail)
                 .HasColumnName("Email")
                 .IsRequired();
@@ -34,8 +32,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         
         builder.OwnsOne(x => x.FullName, navigationBuilder =>
         {
-            navigationBuilder.WithOwner().HasForeignKey("Id");
-            
             navigationBuilder.Property(p => p.FirstName)
                 .HasColumnName("FirstName")
                 .IsRequired();
