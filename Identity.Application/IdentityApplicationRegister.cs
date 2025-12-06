@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System.Reflection;
+using Identity.Application.Services;
 
 namespace Identity.Application;
 
@@ -21,6 +22,8 @@ public static class IdentityApplicationRegister
         });
         services.AddValidatorsFromAssembly(assembly);
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+
+        services.AddScoped<CookieService>();
     }
     
     public static void UseIdentityInfrastructureDependencies(this WebApplication app)
