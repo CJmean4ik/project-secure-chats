@@ -163,7 +163,7 @@ public class User : Entity
     
     public bool HasOneActiveRefreshTokenForFingerprint(DeviceFingerprint fingerprint) => _refreshTokens.Count(rt => rt.IsActive && rt.Fingerprint.Equals(fingerprint)) == 1;
 
-    public void IncreaseFailureCount()
+    public Result IncreaseFailureCount()
     {
         FailedLoginCount += 1;
 
@@ -173,7 +173,11 @@ public class User : Entity
             FailedLoginCount = 0;
             BlockedCount = Math.Min(BlockedCount + 1, BLOCKED_STEPS.Length);
             BlockedUntil = DateTime.UtcNow.Add(BLOCKED_STEPS[BlockedCount - 1]);
+            
+            return Result.Failure(ErrorBuilder.CreateApplication("Акаунт заблоковано",$"Ваш аканут було заблоковано до {BlockedUntil.Value:dd.MM.yyyy HH:mm} через перевищення спроб ведення правильного паролю" ));
         }
+        
+        return Result.Success();
     }
 
     public void SuccessLogin()

@@ -23,7 +23,7 @@ public class LoginEndpoint : Endpoint<LoginRequest>
     {
         Post("api/v1/user/login");
         AllowAnonymous();
-        Throttle(hitLimit: 5, durationSeconds: 300, _guardOptions.DeviceIdName);
+        Throttle(hitLimit: 10, durationSeconds: 300, _guardOptions.DeviceIdName);
     }
 
     public override async Task HandleAsync(LoginRequest request, CancellationToken ct)

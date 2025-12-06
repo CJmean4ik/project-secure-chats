@@ -46,9 +46,10 @@ public class LoginHandler : ICommandHandler<LoginCommand, Result>
         var mathResult = _passwordHasher.DoesPasswordMath(command.Password, user.PasswordHash);
         if (mathResult.IsFailure)
         {
-            user.IncreaseFailureCount();
+            var res = user.IncreaseFailureCount();
             await _unitOfWork.SaveChangesAsync(user.Id, cancellationToken);
-            return mathResult;
+            
+            return res.IsFailure ? res : mathResult;
         }
         user.SuccessLogin();
         
@@ -85,6 +86,12 @@ public class LoginHandler : ICommandHandler<LoginCommand, Result>
         if (userResult.IsFailure)
         {
             return Result<User>.Failure(ErrorBuilder.CreateApplication("Не вдалося залогінитись", $"Користувача не було знайдено по username: {command.Username} або email: {command.Email}"));
+        }
+        
+        var user = userResult.Value!;
+        if (user.BlockedUntil > DateTime.UtcNow && user.IsBlocked)
+        {
+            return Result<User>.Failure(ErrorBuilder.CreateInfrastructure("Користувач знайдений але заблокований", $"Користувач був знайдений в базі, проте він заблокований через перевищену кількість невдалих спроб ведення паролю. Блокування закінчиться {user.BlockedUntil:dd.MM.yyyy HH:mm}"));
         }
 
         return userResult;
