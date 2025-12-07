@@ -102,7 +102,7 @@ public class User : Entity
         return Result.Success();
     }
     
-    public Result RevokeRefreshToken(Guid deviceId, string ip)
+    public Result RevokeRefreshToken(Guid deviceId)
     {
         var spec = RefreshToken.Specs.GetByIdSpecification(deviceId);
         var refreshToken = _refreshTokens.FirstOrDefault(spec.IsSatisfiedBy);
@@ -112,13 +112,24 @@ public class User : Entity
         return result;
     }
     
-    public Result RotateRefreshToken(Guid newTokenId, Guid deviceId)
+    public Result RotateRefreshToken(string oldTokenHash, string newTokenHash, Guid deviceId)
     {
-        var spec = RefreshToken.Specs.GetByIdSpecification(newTokenId);
-        var refreshToken = _refreshTokens.FirstOrDefault(spec.IsSatisfiedBy);
-        if (refreshToken == null) return Result.Failure(ErrorBuilder.CreateDomain($"Refresh token по ідентифікатору {newTokenId} не знайдений",$"Не вдалося оновити refreshToken у користувача {Username}"));
-
-        var result = refreshToken.Rotate(deviceId, newTokenId);
+        var errorResult = Result.Failure(ErrorBuilder.CreateDomain($"Refresh token по ідентифікатору не знайдений",$"Не вдалося оновити refreshToken у користувача {Username}"));
+        var spec = RefreshToken.Specs.GetByHasSpecification(oldTokenHash);
+        var oldRefreshToken = _refreshTokens.FirstOrDefault(spec.IsSatisfiedBy);
+        if (oldRefreshToken == null)
+        {
+            return errorResult;
+        }
+        
+        spec = RefreshToken.Specs.GetByHasSpecification(newTokenHash);
+        var newRefreshToken = _refreshTokens.FirstOrDefault(spec.IsSatisfiedBy);
+        if (newRefreshToken == null)
+        {
+            return errorResult;
+        }
+        
+        var result = oldRefreshToken.Rotate(deviceId, newRefreshToken.Id);
         return result;
     }
     
@@ -129,33 +140,24 @@ public class User : Entity
         var allActiveTokensCount = allActiveTokens.Count();
         if (allActiveTokensCount == 0)
         {
-            RevokeAllRefreshTokens(fingerprint.Fingerprint);
             return Result.Failure(ErrorBuilder.CreateDomain("Валідація токену не пройшла", "Юзер не має активного токена"));
         }
-        if (allActiveTokensCount > 1)
-        {
-            RevokeAllRefreshTokens(fingerprint.Fingerprint);
-            return Result.Failure(ErrorBuilder.CreateDomain("Валідація токену не пройшла", "Юзер має два активних токена"));
-        }
-
+        
         var token = allActiveTokens[0];
         if (token.IsExpired)
         {
-            RevokeRefreshToken(token.Id, fingerprint.IpAddress);
             return Result.Failure(ErrorBuilder.CreateDomain($"Refresh token {token.Id} минув", $"Токен користувача {Username} анульований"));
         }
 
         var result = token.CompareFingerprint(fingerprint);
         if (result.IsFailure)
         {
-            RevokeRefreshToken(token.Id, fingerprint.IpAddress);
             return result;
         }
         
         if (HasOneActiveRefreshTokenForFingerprint(fingerprint) == false)
         {
-            RevokeAllRefreshTokens(fingerprint.Fingerprint);
-            return Result.Failure(ErrorBuilder.CreateDomain($"Валідація токену не пройшла", $"Декілька активних токенів для користувача {Username}"));
+            return Result.Failure(ErrorBuilder.CreateDomain($"Валідація токену не пройшла", $"Декілька активних токенів за ідентифікатором пристрою, для користувача {Username}"));
         }
         
         return Result.Success();

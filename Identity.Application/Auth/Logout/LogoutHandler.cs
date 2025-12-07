@@ -1,10 +1,8 @@
 ﻿using Identity.Application.Contracts;
 using Identity.Domain.Aggregates;
 using Identity.Domain.Entities;
-using Identity.Infrastructure.Context;
 using Identity.Infrastructure.Guards;
 using Identity.Infrastructure.Repositories;
-using Microsoft.EntityFrameworkCore;
 using Shared.Errors;
 using Shared.Result;
 using Shared.UnitOfWork;

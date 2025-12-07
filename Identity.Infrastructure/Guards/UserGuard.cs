@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using System.Net;
+using System.Security.Claims;
 using Identity.Domain.ValueObjects;
 using Identity.Infrastructure.Encryption.CSRF;
 using Identity.Infrastructure.Options;
@@ -108,17 +109,27 @@ public class UserGuard
         var httpContext = _httpContextAccessor.HttpContext;
         if (httpContext == null)
         {
-            return Result<Guid>.Failure(ErrorBuilder.CreateInfrastructure("Не вдалося отримати CSRF токен поточного користувача", "HttpContextAccessor-у не вдалося отримати поточний контекст"));
+            return Result.Failure(ErrorBuilder.CreateInfrastructure("Не вдалося отримати CSRF токен поточного користувача", "HttpContextAccessor-у не вдалося отримати поточний контекст"));
+        }
+
+        var tokenFromHeaderRaw = httpContext.Request.Headers[_guardOptions.CsrfTokenName].ToString();
+        if (string.IsNullOrWhiteSpace(tokenFromHeaderRaw))
+        {
+            return Result.Failure(ErrorBuilder.CreateInfrastructure("CSRF токен відсутній в заголовках", "Перевірте наявність CSRF у Headers"));
+        }
+
+        var tokenFromCookieRaw = httpContext.Request.Cookies[_guardOptions.CsrfTokenName];
+        if (string.IsNullOrWhiteSpace(tokenFromCookieRaw))
+        {
+            return Result.Failure(ErrorBuilder.CreateInfrastructure("CSRF токен відсутній в Cookies", "Перевірте наявність CSRF у Cookies"));
         }
         
-        var tokenFromHeader = httpContext.Request.Headers[_guardOptions.CsrfTokenName].ToString();
-        if (string.IsNullOrWhiteSpace(tokenFromHeader)) return Result.Failure(ErrorBuilder.CreateInfrastructure("CSRF токен відсутній в запиті", "Не вдалося провалідувати CSRF токен. Перевірте наявність його в заголовках запиту"));
-        
-        var tokenFromCookies = httpContext.Request.Cookies[_guardOptions.CsrfTokenName];
-        if (string.IsNullOrWhiteSpace(tokenFromHeader)) return Result.Failure(ErrorBuilder.CreateInfrastructure("CSRF токен відсутній в Cookies", "Не вдалося провалідувати CSRF токен. Перевірте наявність його в Cookies запиту"));
-       
-        var isValid = tokenFromCookies == tokenFromHeader;
-        return isValid ? Result.Success() : Result.Failure(ErrorBuilder.CreateInfrastructure("Валідація CSRF не пройшла", "CSRF токен в заголовках відрізняється від того що в Cookies"));
+        var tokenFromHeader = WebUtility.UrlDecode(tokenFromHeaderRaw);
+        var tokenFromCookie = WebUtility.UrlDecode(tokenFromCookieRaw);
+
+        var isValid = tokenFromCookie == tokenFromHeader;
+
+        return isValid ? Result.Success() : Result.Failure(ErrorBuilder.CreateInfrastructure("Валідація CSRF не пройшла","CSRF токен в заголовках відрізняється від того що в Cookies"));
     }
     
     private Result<DeviceFingerprint> CreateFingerprint(Guid deviceId, HttpContext httpContext)

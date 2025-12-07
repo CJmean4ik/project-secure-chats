@@ -74,7 +74,6 @@ public class RefreshToken : Entity
     
     public Result Revoke(Guid revokedByDeviceId)
     {
-        if(!IsActive) return Result.Failure(ErrorBuilder.CreateDomain("Неможливо провести revoke", "Токен вже не активний, ротація не можлива"));
         RevokedAt = DateTime.UtcNow;
         RevokedByDeviceId = revokedByDeviceId;
         
@@ -83,8 +82,6 @@ public class RefreshToken : Entity
     
     public Result Rotate(Guid revokedByDeviceId, Guid newTokenId)
     {
-        if (!IsActive) return Result.Failure(ErrorBuilder.CreateDomain("Ротація неможлива", "Токен неактивний" ));
-
         Revoke(revokedByDeviceId);
         ReplacedByTokenId = newTokenId;
 

@@ -77,12 +77,13 @@ public class LoginHandler : ICommandHandler<LoginCommand, Result>
         {
             spec = User.Specs.GetUsernameSpecification(command.Username);
         }
+        
         if (spec == null)
         {
             return Result<User>.Failure(ErrorBuilder.CreateApplication("Не вдалося залогінитись", "Не вдалося отримати юзера по username або email"));
         }
         
-        var userResult = await _userRepository.GetUserWithRefreshTokenBySpecAsync(spec, RefreshToken.Specs.GetIsActiveSpecification(), cancellationToken);
+        var userResult = await _userRepository.GetUserWithRefreshTokenBySpecAsync(spec,  RefreshToken.Specs.GetIsActiveSpecification(), cancellationToken);
         if (userResult.IsFailure)
         {
             return Result<User>.Failure(ErrorBuilder.CreateApplication("Не вдалося залогінитись", $"Користувача не було знайдено по username: {command.Username} або email: {command.Email}"));

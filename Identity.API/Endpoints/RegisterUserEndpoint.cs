@@ -2,7 +2,9 @@
 using Identity.API.Requests;
 using Identity.API.Responses;
 using Identity.Application.Auth.RegisterUser;
+using Identity.Infrastructure.Options;
 using MediatR;
+using Microsoft.Extensions.Options;
 using Shared.Errors;
 
 namespace Identity.API.Endpoints;
@@ -10,15 +12,18 @@ namespace Identity.API.Endpoints;
 public class RegisterUserEndpoint : Endpoint<RegisterUserRequest, BaseResponse>
 {
     private readonly IMediator _mediator;
+    private readonly GuardOptions _guardOptions;
 
-    public RegisterUserEndpoint(IMediator mediator)
+    public RegisterUserEndpoint(IMediator mediator, IOptions<GuardOptions> guardOptions)
     {
         _mediator = mediator;
+        _guardOptions =  guardOptions.Value;
     }
 
     public override void Configure()
     {
         Post("api/v1/user/register");
+        Throttle(hitLimit: 5, durationSeconds: 300, _guardOptions.DeviceIdName);
         AllowAnonymous();
     }
 

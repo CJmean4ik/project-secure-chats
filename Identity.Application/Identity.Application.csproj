@@ -12,7 +12,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Auth\RefreshToken\" />
       <Folder Include="Pagination\" />
       <Folder Include="User\UserInfo\" />
     </ItemGroup>

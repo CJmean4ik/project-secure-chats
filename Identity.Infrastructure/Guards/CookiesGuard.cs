@@ -20,6 +20,7 @@ public class CookiesGuard
     }
 
     public Result SetJwtToken(string token) => SetTokenInCookies(token, _guardOptions.JwtCookieName, DateTimeOffset.UtcNow.AddMinutes(_cookieOptions.Expires.JwtMinutes));
+    
     public Result SetRefreshToken(string token) => SetTokenInCookies(token, _guardOptions.RefreshTokenName, DateTimeOffset.UtcNow.AddDays(_cookieOptions.Expires.RefreshTokenDays));
     
     public Result RemoveJwtToken() => RemoveCookie(_guardOptions.JwtCookieName);
@@ -27,6 +28,26 @@ public class CookiesGuard
     public Result RemoveRefreshToken() => RemoveCookie(_guardOptions.RefreshTokenName);
 
     public Result RemoveCsrfToken() => RemoveCookie(_guardOptions.CsrfTokenName);
+
+    public Result<string> GetRefreshToken() => GetFromCookieName(_guardOptions.RefreshTokenName);
+    
+    private Result<string> GetFromCookieName(string cookieName)
+    {
+        var httpContext = _httpContextAccessor.HttpContext;
+        if(httpContext == null)
+        {
+            return Result<string>.Failure(ErrorBuilder.CreateInfrastructure("Не вдалося отримати Cookies", "HttpContextAccessor не вдалося отримати поточний контекст"));
+        }
+
+        var value =  httpContext.Request.Cookies[cookieName] ?? string.Empty;
+
+        if (value == string.Empty)
+        {
+            return Result<string>.Failure(ErrorBuilder.CreateInfrastructure("Не вдалося знайти Cookies", $"Не вдалося знайти значення за назвою cookie {cookieName}"));
+        }
+        
+        return Result<string>.Success(value);
+    }
     
     private Result RemoveCookie(string cookieName)
     {

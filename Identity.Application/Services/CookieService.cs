@@ -24,8 +24,8 @@ public class CookieService
 
     public Result InitializeAuthenticationTokens(User user, out string jwtToken, out string refreshToken)
     {
-        jwtToken = null;
-        refreshToken = null;
+        jwtToken = string.Empty;
+        refreshToken = string.Empty;
         
         var getFingerprintResult = _userGuard.GetOrCreateDeviceFingerprint();
         if (getFingerprintResult.IsFailure)
