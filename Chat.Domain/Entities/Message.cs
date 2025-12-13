@@ -14,7 +14,7 @@ public class Message : Entity
     
     [Required(ErrorMessage = "Зашифроване повідомлення обов'язкове")]
     [Display(Name = "Зашифроване повідомлення")]
-    public string CiperText { get; set; }
+    public string CipherText { get; set; }
     
     [Required(ErrorMessage = "Унікальний ключ має бути заповнений")]
     [Display(Name = "Ключ для унікальності шифрування")]
@@ -43,10 +43,10 @@ public class Message : Entity
         
     }  
     
-    private Message(Guid senderId,Guid receiverId, string ciperText, string nonce, string signature)
+    private Message(Guid senderId,Guid receiverId, string cipherText, string nonce, string signature)
     {
         SenderId = senderId;
-        CiperText = ciperText;
+        CipherText = cipherText;
         Nonce = nonce;
         Signature = signature;
         ReceiverId = receiverId;

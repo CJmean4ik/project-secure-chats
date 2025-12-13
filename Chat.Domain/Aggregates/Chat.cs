@@ -1,11 +1,10 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using Chat.Domain.Entities;
-using Chat.Domain.Events;
 using Chat.Domain.Specifications;
+using Chat.Domain.Entities;
 using Shared.Abstractions;
-using Shared.Errors;
+using Chat.Domain.Events;
 using Shared.Extensions;
+using Shared.Errors;
 using Shared.Result;
 
 namespace Chat.Domain.Aggregates;
@@ -81,10 +80,10 @@ public class Chat : AggregateRoot
     
     private void AddSetting(PersonalChatSetting setting) =>  _settings.Add(setting);
 
-    public Result CreateMessage(Guid senderId, string ciperText, string nonce, string signature)
+    public Result CreateMessage(Guid senderId, string cipherText, string nonce, string signature)
     {
         var receiverId = senderId == RecipientId ? CreatorId : RecipientId;
-        var messageResult = Message.Create(senderId, receiverId, ciperText, nonce, signature);
+        var messageResult = Message.Create(senderId, receiverId, cipherText, nonce, signature);
         if (messageResult.IsFailure)
         {
             return messageResult;
@@ -93,7 +92,7 @@ public class Chat : AggregateRoot
         var message = messageResult.Value!;
         _messages.Add(message);
         
-        var messageCreatedEvent = new MessageCreatedDomainEvent(Id, message.Id, message.SenderId, message.ReceiverId, message.CiperText, message.Nonce, message.Signature, message.CreatedOn);
+        var messageCreatedEvent = new MessageCreatedDomainEvent(Id, message.Id, message.SenderId, message.ReceiverId, message.CipherText, message.Nonce, message.Signature, message.CreatedOn);
         RaiseDomainEvent(messageCreatedEvent);
 
         var receiverChatSettings = GetPersonalChatSetting(message.ReceiverId).Value!;
@@ -103,19 +102,51 @@ public class Chat : AggregateRoot
         
         return Result.Success();
     }
-    
+
     public Result ReadAllMessage(Guid whoRead)
     {
-        var personalSettingsResult  = GetPersonalChatSetting(whoRead);
+       return ModifyPersonalSettings(whoRead, settings => settings.ReadAll());
+    }
+
+    public Result ToggleMuteForMe(Guid currentUserId)
+    {
+        return ModifyPersonalSettings(currentUserId, settings =>
+        {
+            if (settings.IsMuted)
+            {
+                settings.Unmute();
+            }
+            else
+            {
+                settings.Mute();
+            }
+        });
+    }
+
+    public Result TogglePinForMe(Guid currentUserId)
+    {
+        return ModifyPersonalSettings(currentUserId, settings =>
+        {
+            if (settings.IsMuted)
+            {
+                settings.Unmute();
+            }
+            else
+            {
+                settings.Mute();
+            }
+        });
+    }
+
+    private Result ModifyPersonalSettings(Guid currentUserId, Action<PersonalChatSetting> action)
+    {
+        var personalSettingsResult  = GetPersonalChatSetting(currentUserId);
         if (personalSettingsResult.IsFailure)
         {
             return personalSettingsResult;
         }
-
         var personalSettings = personalSettingsResult.Value!;
-        personalSettings.ReadAll();
+        action.Invoke(personalSettings);
         return Result.Success();
     }
-    
-    
 }
