@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Chat.Domain.Entities;
+using Chat.Domain.Events;
 using Chat.Domain.Specifications;
 using Shared.Abstractions;
 using Shared.Errors;
@@ -17,34 +18,26 @@ public class Chat : AggregateRoot
     
     [Required] public Guid CreatorId { get; private set; }
     [Required] public Guid RecipientId { get; private set; }
-    
-    
-    [NotMapped] public string? Title { get; private set; }
-    
-    [NotMapped] public bool IsMuted { get; private set; }
-    
-    [NotMapped] public bool IsPinned { get; private set; }
-    
-    [NotMapped] public int UnreadCount { get; private set; }
 
     public IReadOnlyCollection<Message> Messages => _messages.AsReadOnly();
-    
+
     public static class Specs
     {
         private static Specification<Chat> GetChatByIdSpecification(Guid chatId) => new ChatByIdSpecification(chatId);
         
         private static Specification<Chat> GetChatByUserIdSpecification(Guid userId) => new ChatByUserIdSpecification(userId);
     }
-
+    
     //For EF
     private Chat() { }
+    
     private Chat(Guid creatorId, Guid recipientId)
     {
         CreatorId = creatorId;
         RecipientId = recipientId;
     }
 
-    public static Result<Chat> Create(Guid creatorId, Guid recipientId)
+    public static Result<Chat> Create(Guid creatorId, Guid recipientId, string creatorName, string recipientName)
     {
         var chat = new Chat(creatorId, recipientId);
         var result = chat.ValidateProperties();
@@ -53,54 +46,76 @@ public class Chat : AggregateRoot
         {
             return result.MapTo<Chat>();
         }
-        
-        return Result<Chat>.Success(chat);
-    }
 
-    public Result ApplySettings(Guid currentUserId)
-    {
-        var spec = PersonalChatSetting.Specs.GetByUserIdSpecification(currentUserId);
-        var settings = _settings.Where(spec.IsSatisfiedBy).FirstOrDefault();
-
-        if (settings == null)
-        {
-            return Result<Chat>.Failure(ErrorBuilder.CreateDomain("Не вдалося застосувати персональне налаштування для чату", $"Для поточно користувача не було знайдено налаштування під чат: {Id}"));
-        }
-        
-        Title = settings.Title;
-        IsMuted = settings.IsMuted;
-        IsPinned = settings.IsPinned;
-        UnreadCount = settings.UnreadCount;
-        
-        return Result.Success();
-    }
-
-    public Result AddPersonalSettings(string creatorName, string recipientName)
-    {
-        var creatorSettingsResult = PersonalChatSetting.Create(recipientName, CreatorId, RecipientId);
+        var creatorSettingsResult = PersonalChatSetting.CreateForUser(recipientName, creatorId, recipientId);
         if(creatorSettingsResult.IsFailure)
         {
-            return creatorSettingsResult;
+            return creatorSettingsResult.MapTo<Chat>();
         }
         
-        var recipientSettingsResult = PersonalChatSetting.Create(creatorName, CreatorId, RecipientId);
+        var recipientSettingsResult = PersonalChatSetting.CreateForUser(creatorName, creatorId, recipientId);
         if(recipientSettingsResult.IsFailure)
         {
-            return recipientSettingsResult;
+            return recipientSettingsResult.MapTo<Chat>();
         }
-
+        
         var creatorSettings = creatorSettingsResult.Value!;
         var recipientSettings = recipientSettingsResult.Value!;
         
-        _settings.Add(recipientSettings);
-        _settings.Add(creatorSettings);
+        chat.AddSetting(creatorSettings);
+        chat.AddSetting(recipientSettings);
+        chat.RaiseDomainEvent(new ChatCreatedDomainEvent(chat, creatorName));
         
-        Title = creatorSettings.Title;
-        IsMuted = creatorSettings.IsMuted;
-        IsPinned = creatorSettings.IsPinned;
-        UnreadCount = creatorSettings.UnreadCount;
+        return Result<Chat>.Success(chat);
+    }
+    
+    public Result<PersonalChatSetting> GetPersonalChatSetting(Guid currentUserId)
+    {
+        var settings= _settings.FirstOrDefault(PersonalChatSetting.Specs.GetByUserIdSpecification(currentUserId).IsSatisfiedBy);
+        if (settings == null)
+        {
+            return Result<PersonalChatSetting>.Failure(ErrorBuilder.CreateDomain("Не вдалося отримати персональне налаштування для чату", $"Для поточного користувача не було знайдено налаштування під чат: {Id}"));
+        }
+        return Result<PersonalChatSetting>.Success(settings);
+    }
+    
+    private void AddSetting(PersonalChatSetting setting) =>  _settings.Add(setting);
+
+    public Result CreateMessage(Guid senderId, string ciperText, string nonce, string signature)
+    {
+        var receiverId = senderId == RecipientId ? CreatorId : RecipientId;
+        var messageResult = Message.Create(senderId, receiverId, ciperText, nonce, signature);
+        if (messageResult.IsFailure)
+        {
+            return messageResult;
+        }
+
+        var message = messageResult.Value!;
+        _messages.Add(message);
+        
+        var messageCreatedEvent = new MessageCreatedDomainEvent(Id, message.Id, message.SenderId, message.ReceiverId, message.CiperText, message.Nonce, message.Signature, message.CreatedOn);
+        RaiseDomainEvent(messageCreatedEvent);
+
+        var receiverChatSettings = GetPersonalChatSetting(message.ReceiverId).Value!;
+        receiverChatSettings.IncreaseUnreadCount(1);
+        var messageReceiverEvent = new MessageReceiverDomainEvent(Id, message.ReceiverId, receiverChatSettings.Title, receiverChatSettings.IsMuted, receiverChatSettings.UnreadCount);
+        RaiseDomainEvent(messageReceiverEvent);
         
         return Result.Success();
     }
+    
+    public Result ReadAllMessage(Guid whoRead)
+    {
+        var personalSettingsResult  = GetPersonalChatSetting(whoRead);
+        if (personalSettingsResult.IsFailure)
+        {
+            return personalSettingsResult;
+        }
 
+        var personalSettings = personalSettingsResult.Value!;
+        personalSettings.ReadAll();
+        return Result.Success();
+    }
+    
+    
 }

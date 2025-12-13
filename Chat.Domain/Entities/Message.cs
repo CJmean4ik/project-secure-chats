@@ -1,6 +1,67 @@
-﻿namespace Chat.Domain.Entities;
+﻿using System.ComponentModel.DataAnnotations;
+using Chat.Domain.Specifications;
+using Shared.Abstractions;
+using Shared.Extensions;
+using Shared.Result;
 
-public class Message
+namespace Chat.Domain.Entities;
+
+public class Message : Entity
 {
+    [Required(ErrorMessage = "Відправник обов'язковий")] public Guid SenderId { get; set; }
     
+    [Required(ErrorMessage = "Отримувач обов'язковий")] public Guid ReceiverId { get; set; }
+    
+    [Required(ErrorMessage = "Зашифроване повідомлення обов'язкове")]
+    [Display(Name = "Зашифроване повідомлення")]
+    public string CiperText { get; set; }
+    
+    [Required(ErrorMessage = "Унікальний ключ має бути заповнений")]
+    [Display(Name = "Ключ для унікальності шифрування")]
+    public string Nonce { get; set; }
+    
+    [Required(ErrorMessage = "Цифровий підпис обов'язковий")]
+    [Display(Name = "Доводить авторство та цілісність повідомлення")]
+    public string Signature { get; set; }
+
+    //Navigations property
+    public Guid ChatId { get; set; }
+    
+    public Aggregates.Chat Chat { get; set; }
+    
+    //For EF
+    private Message(Guid receiverId)
+    {
+        ReceiverId = receiverId;
+    }
+    
+    public static class Specs
+    {
+        public static Specification<Message> GetMessageByIdSpecification(Guid messageId) => new MessageByIdSpecification(messageId);
+        public static Specification<Message> GetMyMessageSpecification(Guid senderId) => new MyMessageSpecification(senderId);
+        
+        
+    }  
+    
+    private Message(Guid senderId,Guid receiverId, string ciperText, string nonce, string signature)
+    {
+        SenderId = senderId;
+        CiperText = ciperText;
+        Nonce = nonce;
+        Signature = signature;
+        ReceiverId = receiverId;
+    }
+
+    public static Result<Message> Create(Guid senderId,Guid receiverId, string ciperText, string nonce, string signature)
+    {
+        var message = new Message(senderId, receiverId, ciperText, nonce, signature);
+
+        var result = message.ValidateProperties();
+        if (result.IsFailure)
+        {
+            return result.MapTo<Message>();
+        }
+        
+        return Result<Message>.Success(message);
+    }
 }

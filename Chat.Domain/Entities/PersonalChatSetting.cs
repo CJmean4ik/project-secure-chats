@@ -1,13 +1,12 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Chat.Domain.Specifications;
 using Shared.Abstractions;
+using Shared.Errors;
 using Shared.Extensions;
 using Shared.Result;
 
 namespace Chat.Domain.Entities;
 
-
-//TODO: Реализовать настройку
 public sealed class PersonalChatSetting : Entity
 {
     [Required(ErrorMessage = "Title обов'язковий для чату")]
@@ -24,6 +23,7 @@ public sealed class PersonalChatSetting : Entity
 
     //Navigation properties
     public Guid ChatId { get; private set; }
+    
     public Aggregates.Chat? Chat { get; private set; }
 
     public static class Specs
@@ -48,8 +48,13 @@ public sealed class PersonalChatSetting : Entity
         RecipientId = recipientId;
     }
 
-    public static Result<PersonalChatSetting> Create(string title, Guid creatorId, Guid recipientId)
+    public static Result<PersonalChatSetting> CreateForUser(string title, Guid creatorId, Guid recipientId)
     {
+        if (creatorId == recipientId)
+        {
+            return Result<PersonalChatSetting>.Failure(ErrorBuilder.CreateDomain("Не можливо створити налаштування","Отримувач і відправник мають відрізнятися"));
+        }
+        
         var settings = new PersonalChatSetting(title, creatorId, recipientId);
         var result = settings.ValidateProperties();
         if (result.IsFailure)
