@@ -1,31 +1,29 @@
-﻿using System.Reflection;
-using FastEndpoints;
-using FluentValidation;
-using Identity.API;
-using Identity.API.Endpoints;
-using Identity.API.Middlewares;
-using Identity.Application;
-using Identity.Application.Contracts;
-using Identity.Application.Services;
-using Identity.Domain.Aggregates;
-using Identity.Infrastructure;
-using Identity.Infrastructure.Context;
-using Identity.Infrastructure.Encryption.CSRF;
-using Identity.Infrastructure.Encryption.Password;
-using Identity.Infrastructure.Extensions;
-using Identity.Infrastructure.Guards;
-using Identity.Infrastructure.JWT;
-using Identity.Infrastructure.Options;
-using Identity.Infrastructure.Repositories;
-using Identity.Infrastructure.UoW;
-using MediatR;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Shared.UnitOfWork;
+﻿#region Usings
+    using FastEndpoints;
+    using FluentValidation;
+    using Identity.API.Middlewares;
+    using Identity.Application.Contracts;
+    using Identity.Application.Services;
+    using Identity.Domain.Aggregates;
+    using Identity.Infrastructure.Context;
+    using Identity.Infrastructure.Encryption.CSRF;
+    using Identity.Infrastructure.Encryption.Password;
+    using Identity.Infrastructure.Extensions;
+    using Identity.Infrastructure.Guards;
+    using Identity.Infrastructure.Interceptors;
+    using Identity.Infrastructure.JWT;
+    using Identity.Infrastructure.Options;
+    using Identity.Infrastructure.Repositories;
+    using Identity.Infrastructure.UoW;
+    using MediatR;
+    using Microsoft.AspNetCore.Authentication.JwtBearer;
+    using Microsoft.AspNetCore.Builder;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.Hosting;
+    using Shared.UnitOfWork;
+#endregion
 
 namespace Identity.Register;
 
@@ -48,10 +46,12 @@ public static class IdentityExtensions
             };
         });
         services.AddHttpContextAccessor();
+        
         services.AddDbContext<IdentityDbContext>((serviceProvider, options) =>
         {
             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
         });
+        
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).ApplyJwtAuthenticationSetting(builder);
         services.AddAuthorization();
         services.AddMediatR(cfg =>
@@ -68,8 +68,11 @@ public static class IdentityExtensions
         services.AddScoped<IСsrfTokenGenerator, СsrfTokenGenerator>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IdentityAuditInterceptor>();
+        services.AddScoped<IUserGuardContext, UserGuardContextService>();
         
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+        
     }
 
     public static void UseIdentityAssemblyModule(this WebApplication app)

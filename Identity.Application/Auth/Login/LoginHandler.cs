@@ -47,7 +47,7 @@ public class LoginHandler : ICommandHandler<LoginCommand, Result>
         if (mathResult.IsFailure)
         {
             var res = user.IncreaseFailureCount();
-            await _unitOfWork.SaveChangesAsync(user.Id, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             
             return res.IsFailure ? res : mathResult;
         }
@@ -56,9 +56,9 @@ public class LoginHandler : ICommandHandler<LoginCommand, Result>
         var initResult = _cookieService.InitializeAuthenticationTokens(user, out var jwtToken, out var refreshToken);
         if (initResult.IsFailure) return initResult;
         
-        await _unitOfWork.SaveChangesAsync(user.Id, cancellationToken);
-        
         var setResult = _cookieService.SetAuthenticationTokensInCookies(jwtToken, refreshToken);
+        
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         if (setResult.IsFailure) return setResult;
         
         return Result.Success();

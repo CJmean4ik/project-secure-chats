@@ -34,11 +34,6 @@ public class UnitOfWork : IUnitOfWork, IDisposable, IAsyncDisposable
         await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task SaveChangesAsync(Guid userId, CancellationToken cancellationToken = default)
-    {
-        await _context.SaveChangesAsync(userId, cancellationToken);
-    }
-
     public async Task RollbackTransactionAsync(CancellationToken cancellationToken = default)
     {
         if(_transaction == null) throw new InvalidOperationException("No transaction has been created");

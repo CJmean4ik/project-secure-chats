@@ -59,7 +59,7 @@ public class RegisterUserHandler : ICommandHandler<RegisterUserCommand, Result>
         }
 
         await _userRepository.AddUserAsync(user, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(user.Id, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         
         var setResult = _cookieService.SetAuthenticationTokensInCookies(jwtToken, refreshToken);
         if (setResult.IsFailure)

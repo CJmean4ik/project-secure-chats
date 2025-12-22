@@ -10,12 +10,12 @@ public abstract class AuditableEntity
     public void RecordCreated(Guid createdBy)
     {
         CreatedOn = DateTime.UtcNow;
-        CreatedBy = createdBy;
+        if(createdBy != Guid.Empty) CreatedBy = createdBy;
     }
     
     public void RecordModified(Guid modifiedBy)
     {
         ModifiedOn = DateTime.UtcNow;
-        ModifiedBy = modifiedBy;
+        if(modifiedBy != Guid.Empty) ModifiedBy = modifiedBy;
     }
 }
