@@ -1,4 +1,5 @@
 ﻿using Chat.Domain.Entities;
+using Chat.Infrastructure.Configs;
 using Chat.Infrastructure.Interceptors;
 using Microsoft.EntityFrameworkCore;
 using Shared.Abstractions;
@@ -12,5 +13,13 @@ public class ChatDbContext : BaseModuleContext<ChatAuditInterceptor>
     
     public ChatDbContext(ChatAuditInterceptor interceptor, DbContextOptions options) : base(interceptor, options)
     {
+    }
+    
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfiguration(new ChatConfiguration());
+        modelBuilder.ApplyConfiguration(new MessageConfiguration());
+        modelBuilder.ApplyConfiguration(new PersonalChatSettingConfiguration());
     }
 }

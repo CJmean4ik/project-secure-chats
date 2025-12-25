@@ -19,6 +19,7 @@ public class Chat : AggregateRoot
     [Required] public Guid RecipientId { get; private set; }
 
     public IReadOnlyCollection<Message> Messages => _messages.AsReadOnly();
+    public IReadOnlyCollection<PersonalChatSetting> PersonalChatSettings => _settings.AsReadOnly();
 
     public static class Specs
     {
