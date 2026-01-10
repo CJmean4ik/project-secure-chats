@@ -14,6 +14,9 @@ public class ChatConfiguration : IEntityTypeConfiguration<Domain.Aggregates.Chat
         builder.Property(x => x.CreatedOn);
         builder.Property(x => x.ModifiedBy);
         builder.Property(x => x.ModifiedOn);
+
+        builder.Property(x => x.LastMessageAt);
+        builder.Property(x => x.LastMessageBy);
         
         builder.Property(x => x.CreatorId);
         builder.Property(x => x.RecipientId);
