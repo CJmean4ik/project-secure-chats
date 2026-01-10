@@ -1,7 +1,7 @@
 ﻿using FastEndpoints;
-using Identity.API.Responses;
 using Identity.Infrastructure.Guards;
 using Microsoft.AspNetCore.Http;
+using Shared.Abstractions;
 
 namespace Identity.API.Preprocessors;
 

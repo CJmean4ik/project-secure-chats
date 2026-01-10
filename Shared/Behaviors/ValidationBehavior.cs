@@ -1,12 +1,11 @@
 ﻿using FluentValidation;
 using MediatR;
 using Shared.Errors;
-using Shared.Result;
 
-namespace Identity.Application.Contracts;
+namespace Shared.Behaviors;
 
 public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
-    where TResponse : Result
+    where TResponse : Result.Result
 {
     private readonly IEnumerable<IValidator<TRequest>> _validators;
 
@@ -34,7 +33,7 @@ public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TReques
 
         if (error.Fields.Any())
         {
-            var result = Result.Failure(error);
+            var result = Result.Result.Failure(error);
             return (TResponse)result;
         }
         

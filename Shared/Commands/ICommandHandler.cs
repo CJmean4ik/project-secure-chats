@@ -1,6 +1,6 @@
 ﻿using MediatR;
 
-namespace Identity.Application.Contracts;
+namespace Shared.Commands;
 
 public interface ICommandHandler<in TCommand> : IRequestHandler<TCommand>
     where TCommand : ICommand

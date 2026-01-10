@@ -1,7 +1,7 @@
 ﻿#region Usings
     using FastEndpoints;
     using FluentValidation;
-    using Identity.API.Middlewares;
+    using Identity.API.Endpoints;
     using Identity.Application.Contracts;
     using Identity.Application.Services;
     using Identity.Domain.Aggregates;
@@ -22,6 +22,8 @@
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
+    using Shared.Behaviors;
+    using Shared.Middlewares;
     using Shared.UnitOfWork;
 #endregion
 
@@ -42,7 +44,7 @@ public static class IdentityExtensions
         {
             options.Assemblies = new[]
             {
-                typeof(GlobalExceptionHandler).Assembly
+                typeof(LoginEndpoint).Assembly
             };
         });
         services.AddHttpContextAccessor();

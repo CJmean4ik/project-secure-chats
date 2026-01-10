@@ -10,6 +10,7 @@ using Identity.Infrastructure.Options;
 using Identity.Infrastructure.Repositories;
 using Microsoft.Extensions.Options;
 using Shared.Abstractions;
+using Shared.Commands;
 using Shared.Errors;
 using Shared.Extensions;
 using Shared.Result;

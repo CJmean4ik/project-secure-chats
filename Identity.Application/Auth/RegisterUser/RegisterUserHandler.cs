@@ -6,6 +6,7 @@ using Identity.Domain.ValueObjects;
 using Identity.Infrastructure.Encryption.Password;
 using Identity.Infrastructure.Repositories;
 using Shared.Abstractions;
+using Shared.Commands;
 using Shared.Errors;
 using Shared.Extensions;
 using Shared.Result;

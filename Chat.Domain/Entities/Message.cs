@@ -5,11 +5,10 @@ using Shared.Extensions;
 using Shared.Result;
 
 namespace Chat.Domain.Entities;
-
+//TODO: На будущее сделать, возможно, возможность прикреплять файлы
 public class Message : Entity
 {
     [Required(ErrorMessage = "Відправник обов'язковий")] public Guid SenderId { get; set; }
-    
     [Required(ErrorMessage = "Отримувач обов'язковий")] public Guid ReceiverId { get; set; }
     
     [Required(ErrorMessage = "Зашифроване повідомлення обов'язкове")]
@@ -39,8 +38,6 @@ public class Message : Entity
     {
         public static Specification<Message> GetMessageByIdSpecification(Guid messageId) => new MessageByIdSpecification(messageId);
         public static Specification<Message> GetMyMessageSpecification(Guid senderId) => new MyMessageSpecification(senderId);
-        
-        
     }  
     
     private Message(Guid senderId,Guid receiverId, string cipherText, string nonce, string signature)

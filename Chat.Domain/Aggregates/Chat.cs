@@ -18,14 +18,16 @@ public class Chat : AggregateRoot
     [Required] public Guid CreatorId { get; private set; }
     [Required] public Guid RecipientId { get; private set; }
 
+    public DateTime? LastMessageAt { get; set; }
+    public Guid? LastMessageBy { get; set; }
+
     public IReadOnlyCollection<Message> Messages => _messages.AsReadOnly();
     public IReadOnlyCollection<PersonalChatSetting> PersonalChatSettings => _settings.AsReadOnly();
 
     public static class Specs
     {
-        private static Specification<Chat> GetChatByIdSpecification(Guid chatId) => new ChatByIdSpecification(chatId);
-        
-        private static Specification<Chat> GetChatByUserIdSpecification(Guid userId) => new ChatByUserIdSpecification(userId);
+        public static Specification<Chat> GetChatByIdSpecification(Guid chatId) => new ChatByIdSpecification(chatId);
+        public static Specification<Chat> GetChatByUserIdSpecification(Guid userId) => new ChatByUserIdSpecification(userId);
     }
     
     //For EF
@@ -36,7 +38,7 @@ public class Chat : AggregateRoot
         CreatorId = creatorId;
         RecipientId = recipientId;
     }
-
+    
     public static Result<Chat> Create(Guid creatorId, Guid recipientId, string creatorName, string recipientName)
     {
         var chat = new Chat(creatorId, recipientId);
@@ -68,7 +70,6 @@ public class Chat : AggregateRoot
         
         return Result<Chat>.Success(chat);
     }
-    
     public Result<PersonalChatSetting> GetPersonalChatSetting(Guid currentUserId)
     {
         var settings= _settings.FirstOrDefault(PersonalChatSetting.Specs.GetByUserIdSpecification(currentUserId).IsSatisfiedBy);
@@ -78,9 +79,6 @@ public class Chat : AggregateRoot
         }
         return Result<PersonalChatSetting>.Success(settings);
     }
-    
-    private void AddSetting(PersonalChatSetting setting) =>  _settings.Add(setting);
-
     public Result CreateMessage(Guid senderId, string cipherText, string nonce, string signature)
     {
         var receiverId = senderId == RecipientId ? CreatorId : RecipientId;
@@ -101,14 +99,15 @@ public class Chat : AggregateRoot
         var messageReceiverEvent = new MessageReceiverDomainEvent(Id, message.ReceiverId, receiverChatSettings.Title, receiverChatSettings.IsMuted, receiverChatSettings.UnreadCount);
         RaiseDomainEvent(messageReceiverEvent);
         
+        LastMessageAt = DateTime.UtcNow;
+        LastMessageBy = senderId;
+        
         return Result.Success();
     }
-
     public Result ReadAllMessage(Guid whoRead)
     {
        return ModifyPersonalSettings(whoRead, settings => settings.ReadAll());
     }
-
     public Result ToggleMuteForMe(Guid currentUserId)
     {
         return ModifyPersonalSettings(currentUserId, settings =>
@@ -123,7 +122,6 @@ public class Chat : AggregateRoot
             }
         });
     }
-
     public Result TogglePinForMe(Guid currentUserId)
     {
         return ModifyPersonalSettings(currentUserId, settings =>
@@ -138,7 +136,7 @@ public class Chat : AggregateRoot
             }
         });
     }
-
+    private void AddSetting(PersonalChatSetting setting) =>  _settings.Add(setting);
     private Result ModifyPersonalSettings(Guid currentUserId, Action<PersonalChatSetting> action)
     {
         var personalSettingsResult  = GetPersonalChatSetting(currentUserId);

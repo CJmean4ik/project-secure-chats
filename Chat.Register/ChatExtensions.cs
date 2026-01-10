@@ -1,5 +1,9 @@
-﻿using Chat.Infrastructure.Context;
+﻿using Chat.API.Endpoints;
+using Chat.Application.Queries.Chat;
+using Chat.Infrastructure.Context;
 using Chat.Infrastructure.Interceptors;
+using Chat.Infrastructure.Repositories.Chat;
+using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,9 +19,24 @@ public static class ChatExtensions
         var configuration = builder.Configuration;
 
         services.AddScoped<ChatAuditInterceptor>();
+        services.AddScoped<IChatRepository, ChatRepository>();
+        
         services.AddDbContext<ChatDbContext>((serviceProvider, options) =>
         {
             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
         });
+        services.AddFastEndpoints(options =>
+        {
+            options.Assemblies = new[]
+            {
+                typeof(GetChatEndpoint).Assembly
+            };
+        });
+        
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(typeof(GetChatQuery).Assembly);
+        });
+        //services.AddValidatorsFromAssembly(typeof(CookieService).Assembly);
     }
 }

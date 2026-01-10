@@ -1,5 +1,5 @@
 ﻿using MediatR;
 
-namespace Identity.Application.Contracts;
+namespace Shared.Queries;
 
 public interface IQuery<TResponse> : IRequest<TResponse> { }

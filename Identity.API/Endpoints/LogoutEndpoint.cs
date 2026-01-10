@@ -1,8 +1,7 @@
 ﻿using FastEndpoints;
-using Identity.API.Responses;
 using Identity.Application.Auth.Logout;
 using MediatR;
-using Microsoft.AspNetCore.Http;
+using Shared.Abstractions;
 
 namespace Identity.API.Endpoints;
 

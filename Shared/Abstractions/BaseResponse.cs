@@ -1,6 +1,6 @@
 ﻿using Shared.Errors;
 
-namespace Identity.API.Responses;
+namespace Shared.Abstractions;
 
 public class BaseResponse
 {

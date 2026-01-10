@@ -1,10 +1,9 @@
 ﻿using System.Text.Json;
 using System.Text.Json.Serialization;
-using Identity.API.Responses;
 using Microsoft.AspNetCore.Http;
 using Shared.Errors;
 
-namespace Identity.API.Middlewares;
+namespace Shared.Middlewares;
 
 public class GlobalExceptionHandler
 {

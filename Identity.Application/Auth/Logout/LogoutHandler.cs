@@ -3,6 +3,7 @@ using Identity.Domain.Aggregates;
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Guards;
 using Identity.Infrastructure.Repositories;
+using Shared.Commands;
 using Shared.Errors;
 using Shared.Result;
 using Shared.UnitOfWork;

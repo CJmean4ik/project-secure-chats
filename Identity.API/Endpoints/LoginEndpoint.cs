@@ -1,10 +1,10 @@
 ﻿using FastEndpoints;
 using Identity.API.Requests;
-using Identity.API.Responses;
 using Identity.Application.Auth.Login;
 using Identity.Infrastructure.Options;
 using MediatR;
 using Microsoft.Extensions.Options;
+using Shared.Abstractions;
 
 namespace Identity.API.Endpoints;
 
