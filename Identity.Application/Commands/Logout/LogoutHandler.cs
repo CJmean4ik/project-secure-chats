@@ -1,5 +1,4 @@
-﻿using Identity.Application.Contracts;
-using Identity.Domain.Aggregates;
+﻿using Identity.Domain.Aggregates;
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Guards;
 using Identity.Infrastructure.Repositories;
@@ -8,7 +7,7 @@ using Shared.Errors;
 using Shared.Result;
 using Shared.UnitOfWork;
 
-namespace Identity.Application.Auth.Logout;
+namespace Identity.Application.Commands.Logout;
 
 public class LogoutHandler : ICommandHandler<LogoutCommand, Result>
 {

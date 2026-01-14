@@ -1,7 +1,7 @@
 ﻿using Chat.API.Requests;
 using Chat.API.Validators;
 using Chat.Application.DTO;
-using Chat.Application.Queries.Chat;
+using Chat.Application.Queries.GetChat;
 using FastEndpoints;
 using MediatR;
 using Shared.Abstractions;

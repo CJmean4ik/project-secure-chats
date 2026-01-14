@@ -1,6 +1,6 @@
 ﻿using FastEndpoints;
 using Identity.API.Preprocessors;
-using Identity.Application.Auth.RT;
+using Identity.Application.Commands.RT;
 using Identity.Infrastructure.Guards;
 using Identity.Infrastructure.Options;
 using MediatR;

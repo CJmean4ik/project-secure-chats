@@ -6,7 +6,7 @@ using Shared.Extensions;
 using Shared.Queries;
 using Shared.Result;
 
-namespace Chat.Application.Queries.Chat;
+namespace Chat.Application.Queries.GetChat;
 
 public class GetChatQueryHandler : IQueryHandler<GetChatQuery, Result<PaginationList<ChatDto>>>
 {

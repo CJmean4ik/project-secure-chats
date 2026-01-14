@@ -1,8 +1,7 @@
-﻿using Identity.Application.Contracts;
-using Shared.Commands;
+﻿using Shared.Commands;
 using Shared.Result;
 
-namespace Identity.Application.Auth.RegisterUser;
+namespace Identity.Application.Commands.RegisterUser;
 
 public class RegisterUserCommand : ICommand<Result>
 {

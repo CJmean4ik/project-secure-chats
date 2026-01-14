@@ -1,5 +1,5 @@
 ﻿using FastEndpoints;
-using Identity.Application.Auth.Logout;
+using Identity.Application.Commands.Logout;
 using MediatR;
 using Shared.Abstractions;
 

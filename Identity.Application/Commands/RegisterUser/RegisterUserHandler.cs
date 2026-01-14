@@ -1,5 +1,4 @@
-﻿using Identity.Application.Contracts;
-using Identity.Application.Services;
+﻿using Identity.Application.Services;
 using Identity.Domain.Aggregates;
 using Identity.Domain.Entities;
 using Identity.Domain.ValueObjects;
@@ -12,7 +11,7 @@ using Shared.Extensions;
 using Shared.Result;
 using Shared.UnitOfWork;
 
-namespace Identity.Application.Auth.RegisterUser;
+namespace Identity.Application.Commands.RegisterUser;
 
 public class RegisterUserHandler : ICommandHandler<RegisterUserCommand, Result>
 {

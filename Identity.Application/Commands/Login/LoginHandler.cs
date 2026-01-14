@@ -1,5 +1,4 @@
-﻿using Identity.Application.Contracts;
-using Identity.Application.Services;
+﻿using Identity.Application.Services;
 using Identity.Domain.Aggregates;
 using Identity.Domain.Entities;
 using Identity.Domain.ValueObjects;
@@ -16,7 +15,7 @@ using Shared.Extensions;
 using Shared.Result;
 using Shared.UnitOfWork;
 
-namespace Identity.Application.Auth.Login;
+namespace Identity.Application.Commands.Login;
 
 public class LoginHandler : ICommandHandler<LoginCommand, Result>
 {

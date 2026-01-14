@@ -1,15 +1,13 @@
-﻿using Identity.Application.Contracts;
-using Identity.Application.Services;
+﻿using Identity.Application.Services;
 using Identity.Domain.Aggregates;
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Guards;
 using Identity.Infrastructure.Repositories;
 using Shared.Commands;
-using Shared.Extensions;
 using Shared.Result;
 using Shared.UnitOfWork;
 
-namespace Identity.Application.Auth.RT;
+namespace Identity.Application.Commands.RT;
 
 public class RefreshTokenHandler : ICommandHandler<RefreshTokenCommand, Result>
 {

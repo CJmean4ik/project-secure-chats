@@ -1,5 +1,5 @@
 ﻿using Chat.API.Endpoints;
-using Chat.Application.Queries.Chat;
+using Chat.Application.Queries.GetChat;
 using Chat.Infrastructure.Context;
 using Chat.Infrastructure.Interceptors;
 using Chat.Infrastructure.Repositories.Chat;

@@ -1,6 +1,6 @@
 ﻿using FastEndpoints;
 using Identity.API.Requests;
-using Identity.Application.Auth.Login;
+using Identity.Application.Commands.Login;
 using Identity.Infrastructure.Options;
 using MediatR;
 using Microsoft.Extensions.Options;

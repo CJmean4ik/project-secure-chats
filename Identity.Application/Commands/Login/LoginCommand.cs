@@ -1,8 +1,7 @@
-﻿using Identity.Application.Contracts;
-using Shared.Commands;
+﻿using Shared.Commands;
 using Shared.Result;
 
-namespace Identity.Application.Auth.Login;
+namespace Identity.Application.Commands.Login;
 
 public class LoginCommand : ICommand<Result>
 {

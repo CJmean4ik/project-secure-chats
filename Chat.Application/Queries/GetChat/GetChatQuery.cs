@@ -3,7 +3,7 @@ using Shared.Abstractions;
 using Shared.Queries;
 using Shared.Result;
 
-namespace Chat.Application.Queries.Chat;
+namespace Chat.Application.Queries.GetChat;
 
 public class GetChatQuery : IQuery<Result<PaginationList<ChatDto>>>
 {

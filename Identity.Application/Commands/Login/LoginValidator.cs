@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 
-namespace Identity.Application.Auth.Login;
+namespace Identity.Application.Commands.Login;
 
 public class LoginValidator : AbstractValidator<LoginCommand>
 {
