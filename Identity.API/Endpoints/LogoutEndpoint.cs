@@ -26,6 +26,7 @@ public class LogoutEndpoint : EndpointWithoutRequest
         {
             var errorResponse = BaseResponse.CreateError(result.Error!, "Виникли помилки під час виходу з аккаунту користувача");
             await Send.ResponseAsync(errorResponse,400, ct);
+            return;
         }
         
         var successResponse = BaseResponse.CreateSuccess();

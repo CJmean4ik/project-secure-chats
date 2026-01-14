@@ -3,11 +3,14 @@ using Chat.Application.Queries.GetChat;
 using Chat.Infrastructure.Context;
 using Chat.Infrastructure.Interceptors;
 using Chat.Infrastructure.Repositories.Chat;
+using Chat.Infrastructure.UnitOfWork;
 using FastEndpoints;
+using Identity.Infrastructure.UoW;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Shared.UnitOfWork;
 
 namespace Chat.Register;
 
@@ -19,7 +22,6 @@ public static class ChatExtensions
         var configuration = builder.Configuration;
 
         services.AddScoped<ChatAuditInterceptor>();
-        services.AddScoped<IChatRepository, ChatRepository>();
         
         services.AddDbContext<ChatDbContext>((serviceProvider, options) =>
         {
@@ -37,6 +39,10 @@ public static class ChatExtensions
         {
             cfg.RegisterServicesFromAssembly(typeof(GetChatQuery).Assembly);
         });
+        
+        services.AddScoped<IChatUnitOfWork, ChatUnitOfWork>();
+        services.AddScoped<IChatRepository, ChatRepository>();
+        
         //services.AddValidatorsFromAssembly(typeof(CookieService).Assembly);
     }
 }

@@ -2,8 +2,11 @@
 using Identity.Domain.Aggregates;
 using Identity.Domain.Entities;
 using Identity.Domain.ValueObjects;
+using Identity.Infrastructure.Context;
 using Identity.Infrastructure.Encryption.Password;
 using Identity.Infrastructure.Repositories;
+using Identity.Infrastructure.UnitOfWork;
+using Identity.Infrastructure.UoW;
 using Shared.Abstractions;
 using Shared.Commands;
 using Shared.Errors;
@@ -17,10 +20,10 @@ public class RegisterUserHandler : ICommandHandler<RegisterUserCommand, Result>
 {
     private readonly IUserRepository _userRepository;
     private readonly IPaswordHasher _passwordHasher;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IIdentityUnitOfWork _unitOfWork;
     private readonly CookieService _cookieService;
 
-    public RegisterUserHandler(IUserRepository userRepository, IPaswordHasher passwordHasher, IUnitOfWork unitOfWork, CookieService cookieService)
+    public RegisterUserHandler(IUserRepository userRepository, IPaswordHasher passwordHasher, IIdentityUnitOfWork unitOfWork, CookieService cookieService)
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
@@ -66,7 +69,7 @@ public class RegisterUserHandler : ICommandHandler<RegisterUserCommand, Result>
         {
             return setResult;
         }
-            
+        
         return Result.Success();
     }
     

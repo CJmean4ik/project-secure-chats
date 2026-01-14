@@ -45,7 +45,7 @@ public class RefreshToken : Entity
     }
     
     //For EF
-    protected RefreshToken() {}
+    public RefreshToken() {}
     
     protected RefreshToken(string tokenHash, DeviceFingerprint fingerprint, DateTime expiresAt, DateTime? revokedAt, Guid? revokedByDeviceId, Guid? replacedByTokenId) : base()
     {

@@ -36,7 +36,7 @@ public sealed class PersonalChatSetting : Entity
     }
     
     //For EF
-    private PersonalChatSetting() { }
+    public PersonalChatSetting() { }
 
     private PersonalChatSetting(string title, Guid creatorId, Guid recipientId)
     {

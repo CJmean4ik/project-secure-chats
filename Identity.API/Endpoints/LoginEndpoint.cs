@@ -34,6 +34,7 @@ public class LoginEndpoint : Endpoint<LoginRequest>
         {
             var errorResponse = BaseResponse.CreateError(result.Error!, "Виникли помилки під час входу в акаунт");
             await Send.ResponseAsync(errorResponse,400, ct);
+            return;
         }
         
         var successResponse = BaseResponse.CreateSuccess();

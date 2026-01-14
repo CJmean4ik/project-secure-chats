@@ -7,6 +7,7 @@ using Identity.Infrastructure.Guards;
 using Identity.Infrastructure.JWT;
 using Identity.Infrastructure.Options;
 using Identity.Infrastructure.Repositories;
+using Identity.Infrastructure.UnitOfWork;
 using Microsoft.Extensions.Options;
 using Shared.Abstractions;
 using Shared.Commands;
@@ -21,7 +22,7 @@ public class LoginHandler : ICommandHandler<LoginCommand, Result>
 {
     private readonly IUserRepository _userRepository;
     private readonly IPaswordHasher _passwordHasher;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IIdentityUnitOfWork _unitOfWork;
     private readonly CookieService _cookieService;
 
     public LoginHandler(IPaswordHasher passwordHasher, 
@@ -29,7 +30,8 @@ public class LoginHandler : ICommandHandler<LoginCommand, Result>
         IJwtProvider<User> jwtProvider,
         IOptions<CookiesOptions> cookiesOptions,
         IUserRepository userRepository,
-        IUnitOfWork unitOfWork, CookieService cookieService)
+        IIdentityUnitOfWork unitOfWork, 
+        CookieService cookieService)
     {
         _passwordHasher = passwordHasher;
         _userRepository = userRepository;

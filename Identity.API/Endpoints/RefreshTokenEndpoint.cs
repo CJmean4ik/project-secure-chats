@@ -36,6 +36,7 @@ public class RefreshTokenEndpoint : EndpointWithoutRequest
         {
             var errorResponse = BaseResponse.CreateError(result.Error!, "Виникли помилки під час оновлення доступу");
             await Send.ResponseAsync(errorResponse,400, ct);
+            return;
         }
         
         var successResponse = BaseResponse.CreateSuccess();

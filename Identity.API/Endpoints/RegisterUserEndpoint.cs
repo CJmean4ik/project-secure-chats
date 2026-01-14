@@ -43,6 +43,7 @@ public class RegisterUserEndpoint : Endpoint<RegisterUserRequest, BaseResponse>
         {
             var errorResponse = BaseResponse.CreateError(result.Error!, "Виникли помилки під час створення користувача");
             await Send.ResponseAsync(errorResponse,400, ct);
+            return;
         }
         
         var successResponse = BaseResponse.CreateSuccess("Акаунт успішно створений");

@@ -20,7 +20,7 @@ public class GetChatEndpoint : Endpoint<GetChatListRequest>
 
     public override void Configure()
     {
-        Get("/api/chat/");
+        Get("/api/v1/chats");
     }
 
     public override async Task HandleAsync(GetChatListRequest req, CancellationToken ct)
@@ -36,6 +36,7 @@ public class GetChatEndpoint : Endpoint<GetChatListRequest>
         {
             var errorResponse = BaseResponse.CreateError(result.Error!, "Виникли помилки(-а) під час отримання чатів");
             await Send.ResponseAsync(errorResponse,400, ct);
+            return;
         }
         
         var successResponse = BaseResponse<PaginationList<ChatDto>>.CreateSuccess("Чати успішно отриманні", result.Value!);

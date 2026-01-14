@@ -19,7 +19,7 @@ public class User : Entity
         TimeSpan.FromHours(1),
         TimeSpan.FromDays(1)
     ];
-    private readonly List<RefreshToken> _refreshTokens = new List<RefreshToken>();
+    private List<RefreshToken> _refreshTokens = new List<RefreshToken>();
     
     [Required(ErrorMessage = "Username обов'язковий")]
     [StringLength(50, MinimumLength = 3, ErrorMessage = "Username повинен бути від 3 до 50 символів")]
@@ -60,7 +60,7 @@ public class User : Entity
     }
     
     //For EF
-    protected User() {}
+    public User() {}
     
     protected  User(string username, string passwordHash, Email email, FullName fullName, string publicKeyEncryption, string publicKeySigning) : base()
     {

@@ -14,6 +14,7 @@
     using Identity.Infrastructure.JWT;
     using Identity.Infrastructure.Options;
     using Identity.Infrastructure.Repositories;
+    using Identity.Infrastructure.UnitOfWork;
     using Identity.Infrastructure.UoW;
     using MediatR;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -68,13 +69,12 @@ public static class IdentityExtensions
         services.AddScoped<IPaswordHasher, PasswordHasher>();
         services.AddScoped<IJwtProvider<User>, JwtProvider>();
         services.AddScoped<IСsrfTokenGenerator, СsrfTokenGenerator>();
-        services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IdentityAuditInterceptor>();
         services.AddScoped<IUserGuardContext, UserGuardContextService>();
         
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
-        
+        services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
     }
 
     public static void UseIdentityAssemblyModule(this WebApplication app)

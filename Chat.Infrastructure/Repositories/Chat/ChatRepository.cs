@@ -15,9 +15,10 @@ public class ChatRepository : IChatRepository
         _dbContext = dbContext;
     }
 
-    public Task<Result> AddChatAsync(User user, CancellationToken cancellationToken)
+    public async Task<Result> AddChatAsync(Domain.Aggregates.Chat chat, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        await _dbContext.Chats.AddAsync(chat, cancellationToken);
+        return Result.Success();
     }
 
     public Task<Result> DeleteChatAsync(Guid chatId, CancellationToken cancellationToken)

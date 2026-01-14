@@ -2,6 +2,7 @@
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Guards;
 using Identity.Infrastructure.Repositories;
+using Identity.Infrastructure.UnitOfWork;
 using Shared.Commands;
 using Shared.Errors;
 using Shared.Result;
@@ -13,9 +14,9 @@ public class LogoutHandler : ICommandHandler<LogoutCommand, Result>
 {
     private readonly UserGuard _userGuard;
     private readonly CookiesGuard _cookiesGuard;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IIdentityUnitOfWork _unitOfWork;
     private readonly IUserRepository _userRepository;
-    public LogoutHandler(UserGuard userGuard, CookiesGuard cookiesGuard, IUnitOfWork unitOfWork, IUserRepository userRepository)
+    public LogoutHandler(UserGuard userGuard, CookiesGuard cookiesGuard, IIdentityUnitOfWork unitOfWork, IUserRepository userRepository)
     {
         _userGuard = userGuard;
         _cookiesGuard = cookiesGuard;

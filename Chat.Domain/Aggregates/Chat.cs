@@ -21,8 +21,8 @@ public class Chat : AggregateRoot
     public DateTime? LastMessageAt { get; set; }
     public Guid? LastMessageBy { get; set; }
 
-    public IReadOnlyCollection<Message> Messages => _messages.AsReadOnly();
-    public IReadOnlyCollection<PersonalChatSetting> PersonalChatSettings => _settings.AsReadOnly();
+    public IReadOnlyCollection<Message> Messages => _messages;
+    public IReadOnlyCollection<PersonalChatSetting> PersonalChatSettings => _settings;
 
     public static class Specs
     {
@@ -31,7 +31,7 @@ public class Chat : AggregateRoot
     }
     
     //For EF
-    private Chat() { }
+    public Chat() { }
     
     private Chat(Guid creatorId, Guid recipientId)
     {
@@ -48,7 +48,7 @@ public class Chat : AggregateRoot
         {
             return result.MapTo<Chat>();
         }
-
+        
         var creatorSettingsResult = PersonalChatSetting.CreateForUser(recipientName, creatorId, recipientId);
         if(creatorSettingsResult.IsFailure)
         {

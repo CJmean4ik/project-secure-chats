@@ -1,17 +1,17 @@
-﻿using Identity.Infrastructure.Context;
-
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Shared.UnitOfWork;
 
 namespace Identity.Infrastructure.UoW;
 
-public class UnitOfWork : IUnitOfWork, IDisposable, IAsyncDisposable
+public class UnitOfWork<TContext> : IUnitOfWork, IDisposable, IAsyncDisposable
+    where TContext : DbContext
 {
-    private readonly IdentityDbContext _context;
+    private readonly TContext _context;
     private IDbContextTransaction? _transaction;
     private bool _disposed;
 
-    public UnitOfWork(IdentityDbContext context)
+    public UnitOfWork(TContext context)
     {
         _context = context;
     }

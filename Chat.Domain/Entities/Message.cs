@@ -29,9 +29,8 @@ public class Message : Entity
     public Aggregates.Chat Chat { get; set; }
     
     //For EF
-    private Message(Guid receiverId)
+    public Message()
     {
-        ReceiverId = receiverId;
     }
     
     public static class Specs

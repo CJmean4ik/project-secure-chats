@@ -3,6 +3,7 @@ using Identity.Domain.Aggregates;
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Guards;
 using Identity.Infrastructure.Repositories;
+using Identity.Infrastructure.UnitOfWork;
 using Shared.Commands;
 using Shared.Result;
 using Shared.UnitOfWork;
@@ -13,11 +14,11 @@ public class RefreshTokenHandler : ICommandHandler<RefreshTokenCommand, Result>
 {
     private readonly UserGuard _userGuard;
     private readonly CookiesGuard _cookiesGuard;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IIdentityUnitOfWork _unitOfWork;
     private readonly IUserRepository _userRepository;
     private readonly CookieService _cookieService;
 
-    public RefreshTokenHandler(CookiesGuard cookiesGuard, UserGuard userGuard, IUnitOfWork unitOfWork, IUserRepository userRepository, CookieService cookieService)
+    public RefreshTokenHandler(CookiesGuard cookiesGuard, UserGuard userGuard, IIdentityUnitOfWork unitOfWork, IUserRepository userRepository, CookieService cookieService)
     {
         _cookiesGuard = cookiesGuard;
         _userGuard = userGuard;
