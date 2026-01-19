@@ -1,6 +1,7 @@
-﻿namespace Shared.Events;
+﻿using MediatR;
 
-public interface IDomainEvent
+namespace Shared.Events;
+
+public interface IDomainEvent : INotification
 {
-    
 }

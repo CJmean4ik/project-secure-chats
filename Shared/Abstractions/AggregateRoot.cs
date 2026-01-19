@@ -7,6 +7,7 @@ public abstract class AggregateRoot : Entity
     private readonly List<IDomainEvent> _domainEvents;
 
     protected AggregateRoot() : base()
+    
     {
         _domainEvents = new List<IDomainEvent>();
     }
