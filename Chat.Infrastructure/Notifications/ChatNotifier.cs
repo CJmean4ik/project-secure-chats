@@ -14,6 +14,6 @@ public sealed class ChatNotifier : INotifier
 
     public async Task NotifyAsync<TData>(NotificationCode code, string group, TData data)
     { 
-        await _hubContext.Clients.Group(group).SendAsync("Notification", code, data);
+        await _hubContext.Clients.Group(group).SendAsync("Notification", code.ToString(), data);
     }
 }

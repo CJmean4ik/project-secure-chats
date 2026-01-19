@@ -55,7 +55,7 @@ public class Chat : AggregateRoot
             return creatorSettingsResult.MapTo<Chat>();
         }
         
-        var recipientSettingsResult = PersonalChatSetting.CreateForUser(creatorName, creatorId, recipientId);
+        var recipientSettingsResult = PersonalChatSetting.CreateForUser(creatorName, recipientId, creatorId);
         if(recipientSettingsResult.IsFailure)
         {
             return recipientSettingsResult.MapTo<Chat>();

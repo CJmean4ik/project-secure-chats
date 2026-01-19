@@ -15,11 +15,11 @@ public class PersonalChatSettingsByUserIdSpecification : Specification<PersonalC
 
     public override Expression<Func<PersonalChatSetting, bool>> ToExpression()
     {
-       return setting =>  setting.CreatorId  == _userId ||  setting.RecipientId == _userId; 
+       return setting =>  setting.CreatorId  == _userId; 
     }
 
     public override bool IsSatisfiedBy(PersonalChatSetting entity)
     {
-        return entity.CreatorId  == _userId ||  entity.RecipientId == _userId; 
+        return entity.CreatorId  == _userId; 
     }
 }

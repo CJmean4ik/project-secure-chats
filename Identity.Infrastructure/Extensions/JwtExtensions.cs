@@ -25,8 +25,20 @@ public static class JwtExtensions
                 {
                     var token = context.Request.Cookies[guardOptions.JwtCookieName];
                     if(!string.IsNullOrWhiteSpace(token)) context.Token = token;
+                    else
+                    {
+                        if (context.Request.Headers.ContainsKey("Authorization"))
+                        {
+                            var authHeader = context.Request.Headers["Authorization"].ToString();
+                            if (!string.IsNullOrEmpty(authHeader) && authHeader.StartsWith("Bearer "))
+                            {
+                                context.Token = authHeader.Substring("Bearer ".Length).Trim();
+                            }
+                        }
+                    }
+                    
                     return Task.CompletedTask;
-                }
+                },
             };
             
             options.TokenValidationParameters = new TokenValidationParameters
