@@ -10,7 +10,6 @@ namespace Chat.API.Endpoints;
 
 public class GetChatEndpoint : Endpoint<GetChatListRequest>
 {
-
     private readonly IMediator _mediator;
 
     public GetChatEndpoint(IMediator mediator)
@@ -20,7 +19,7 @@ public class GetChatEndpoint : Endpoint<GetChatListRequest>
 
     public override void Configure()
     {
-        Get("/api/v1/chats");
+        Get("/api/v1/chat/list");
     }
 
     public override async Task HandleAsync(GetChatListRequest req, CancellationToken ct)

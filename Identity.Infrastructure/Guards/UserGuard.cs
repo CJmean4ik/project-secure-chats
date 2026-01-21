@@ -139,7 +139,7 @@ public class UserGuard
 
         var deviceResult = DeviceFingerprint.Create(deviceId, ip, userAgent);
         if (deviceResult.IsFailure)
-            return deviceResult.MapTo<DeviceFingerprint>();
+            return deviceResult;
 
         return Result<DeviceFingerprint>.Success(deviceResult.Value!);
     }

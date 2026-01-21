@@ -1,4 +1,6 @@
-﻿namespace Shared.Extensions;
+﻿using Shared.Result;
+
+namespace Shared.Extensions;
 
 public static class ResultExtensions
 {
@@ -7,5 +9,12 @@ public static class ResultExtensions
         if (result.IsFailure) return Result.Result<T>.Failure(result.Error);
         
         return Result.Result<T>.Success(value);
+    }
+
+    public static Result.Result MapTo<T>(this Result<T> result)
+    {
+        if(result.IsFailure) return Result.Result.Failure(result.Error);
+        
+        return Result.Result.Success();
     }
 }
