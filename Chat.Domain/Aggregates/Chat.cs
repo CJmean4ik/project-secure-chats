@@ -128,11 +128,11 @@ public class Chat : AggregateRoot
         {
             if (settings.IsMuted)
             {
-                settings.Unmute();
+                settings.Unpin();
             }
             else
             {
-                settings.Mute();
+                settings.Pin();
             }
         });
     }
