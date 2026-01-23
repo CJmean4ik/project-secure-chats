@@ -2,7 +2,7 @@
 
 namespace Chat.Domain.Events;
 
-public class MessageReceiverDomainEvent : IDomainEvent
+public class NewMessageNotificationDomainEvent : IDomainEvent
 {
     public Guid ChatId { get; set; }
     public Guid ReceiverId { get; set; }
@@ -10,7 +10,7 @@ public class MessageReceiverDomainEvent : IDomainEvent
     public bool IsMustPlayNotificationSound { get; set; }
     public int UnreadCount { get; set; }
 
-    public MessageReceiverDomainEvent(Guid chatId, Guid receiverId, string chatTitle, bool isMustPlayNotificationSound, int unreadCount)
+    public NewMessageNotificationDomainEvent(Guid chatId, Guid receiverId, string chatTitle, bool isMustPlayNotificationSound, int unreadCount)
     {
         ChatId = chatId;
         ReceiverId = receiverId;

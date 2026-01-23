@@ -91,13 +91,13 @@ public class Chat : AggregateRoot
         var message = messageResult.Value!;
         _messages.Add(message);
         
-        var messageCreatedEvent = new MessageCreatedDomainEvent(Id, message.Id, message.SenderId, message.ReceiverId, message.CipherText, message.Nonce, message.Signature, message.CreatedOn);
-        RaiseDomainEvent(messageCreatedEvent);
-
         var receiverChatSettings = GetPersonalChatSetting(message.ReceiverId).Value!;
         receiverChatSettings.IncreaseUnreadCount(1);
-        var messageReceiverEvent = new MessageReceiverDomainEvent(Id, message.ReceiverId, receiverChatSettings.Title, receiverChatSettings.IsMuted, receiverChatSettings.UnreadCount);
-        RaiseDomainEvent(messageReceiverEvent);
+        var newMessageNotificationDomainEvent = new NewMessageNotificationDomainEvent(Id, message.ReceiverId, receiverChatSettings.Title, !receiverChatSettings.IsMuted, receiverChatSettings.UnreadCount);
+        RaiseDomainEvent(newMessageNotificationDomainEvent);
+        
+        var messageReceivedDomainEvent = new MessageReceivedDomainEvent(message);
+        RaiseDomainEvent(messageReceivedDomainEvent);
         
         LastMessageAt = DateTime.UtcNow;
         LastMessageBy = senderId;

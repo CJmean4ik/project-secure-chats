@@ -3,4 +3,6 @@
 public enum NotificationCode
 {
     ChatCreated,
+    MessageReceived,
+    NewMessageNotification
 }
