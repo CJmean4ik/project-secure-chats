@@ -5,6 +5,7 @@ using Chat.Infrastructure.Context;
 using Chat.Infrastructure.Interceptors;
 using Chat.Infrastructure.Notifications;
 using Chat.Infrastructure.Repositories.Chat;
+using Chat.Infrastructure.Repositories.Message;
 using Chat.Infrastructure.UnitOfWork;
 using FastEndpoints;
 using Identity.Infrastructure.UoW;
@@ -44,6 +45,7 @@ public static class ChatExtensions
         
         services.AddScoped<IChatUnitOfWork, ChatUnitOfWork>();
         services.AddScoped<IChatRepository, ChatRepository>();
+        services.AddScoped<IMessageRepository, MessageRepository>();
         services.AddScoped<INotifier, ChatNotifier>();
         
         //services.AddValidatorsFromAssembly(typeof(CookieService).Assembly);

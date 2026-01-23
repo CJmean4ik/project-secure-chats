@@ -37,6 +37,8 @@ public class Message : Entity
     {
         public static Specification<Message> GetMessageByIdSpecification(Guid messageId) => new MessageByIdSpecification(messageId);
         public static Specification<Message> GetMyMessageSpecification(Guid senderId) => new MyMessageSpecification(senderId);
+        
+        public static Specification<Message> GetMessageByChatIdSpecification(Guid chatId) => new MessageByChatIdSpecification(chatId);
     }  
     
     private Message(Guid chatId, Guid senderId, Guid receiverId, string cipherText, string nonce, string signature)
