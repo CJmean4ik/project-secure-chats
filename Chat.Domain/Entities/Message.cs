@@ -39,18 +39,19 @@ public class Message : Entity
         public static Specification<Message> GetMyMessageSpecification(Guid senderId) => new MyMessageSpecification(senderId);
     }  
     
-    private Message(Guid senderId,Guid receiverId, string cipherText, string nonce, string signature)
+    private Message(Guid chatId, Guid senderId, Guid receiverId, string cipherText, string nonce, string signature)
     {
         SenderId = senderId;
         CipherText = cipherText;
         Nonce = nonce;
         Signature = signature;
         ReceiverId = receiverId;
+        ChatId = chatId;
     }
 
-    public static Result<Message> Create(Guid senderId,Guid receiverId, string ciperText, string nonce, string signature)
+    public static Result<Message> Create(Guid chatId, Guid senderId,Guid receiverId, string ciperText, string nonce, string signature)
     {
-        var message = new Message(senderId, receiverId, ciperText, nonce, signature);
+        var message = new Message(chatId, senderId, receiverId, ciperText, nonce, signature);
 
         var result = message.ValidateProperties();
         if (result.IsFailure)

@@ -79,10 +79,10 @@ public class Chat : AggregateRoot
         }
         return Result<PersonalChatSetting>.Success(settings);
     }
-    public Result CreateMessage(Guid senderId, string cipherText, string nonce, string signature)
+    public Result<Message> CreateMessage(Guid senderId, string cipherText, string nonce, string signature)
     {
         var receiverId = senderId == RecipientId ? CreatorId : RecipientId;
-        var messageResult = Message.Create(senderId, receiverId, cipherText, nonce, signature);
+        var messageResult = Message.Create(Id, senderId, receiverId, cipherText, nonce, signature);
         if (messageResult.IsFailure)
         {
             return messageResult;
@@ -102,7 +102,7 @@ public class Chat : AggregateRoot
         LastMessageAt = DateTime.UtcNow;
         LastMessageBy = senderId;
         
-        return Result.Success();
+        return Result<Message>.Success(message);
     }
     public Result ReadAllMessage(Guid whoRead)
     {

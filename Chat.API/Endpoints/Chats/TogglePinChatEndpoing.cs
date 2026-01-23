@@ -1,28 +1,27 @@
-﻿using Chat.Application.Commands.ToggleMuteChat;
-using Chat.Application.Commands.TogglePinChat;
+﻿using Chat.Application.Commands.TogglePinChat;
 using FastEndpoints;
 using MediatR;
 using Shared.Abstractions;
 
-namespace Chat.API.Endpoints;
+namespace Chat.API.Endpoints.Chats;
 
-public class ToggleMuteChatEndpoint : EndpointWithoutRequest
+public class TogglePinChatEndpoint : EndpointWithoutRequest
 {
     private readonly IMediator _mediator;
 
-    public ToggleMuteChatEndpoint(IMediator mediator)
+    public TogglePinChatEndpoint(IMediator mediator)
     {
         _mediator = mediator;
     }
 
     public override void Configure()
     {
-        Put("/api/v1/chat/{chatId}/toggle/mute");
+        Put("/api/v1/chat/{chatId}/toggle/pin");
     }
 
     public override async Task HandleAsync(CancellationToken ct)
     {
-        var query = new ToggleMuteChatCommand() { ChatId = Route<Guid>("chatId") };
+        var query = new TogglePinChatCommand() { ChatId = Route<Guid>("chatId") };
         
         var result = await _mediator.Send(query, ct);
         if (result.IsFailure)

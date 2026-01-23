@@ -5,7 +5,7 @@ using FastEndpoints;
 using MediatR;
 using Shared.Abstractions;
 
-namespace Chat.API.Endpoints;
+namespace Chat.API.Endpoints.Chats;
 
 public sealed class CreateChatEndpoint : Endpoint<CreateChatRequest, BaseResponse>
 {

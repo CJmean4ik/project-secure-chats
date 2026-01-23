@@ -1,12 +1,11 @@
 ﻿using Chat.API.Requests;
-using Chat.API.Validators;
 using Chat.Application.DTO;
 using Chat.Application.Queries.GetChat;
 using FastEndpoints;
 using MediatR;
 using Shared.Abstractions;
 
-namespace Chat.API.Endpoints;
+namespace Chat.API.Endpoints.Chats;
 
 public class GetChatEndpoint : Endpoint<GetChatListRequest>
 {
