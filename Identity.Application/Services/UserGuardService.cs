@@ -30,4 +30,9 @@ public class UserGuardContextService : IUserGuardContext
         var result = _userGuard.GetCurrentUserId();
         return result;
     }
+
+    public Result ValidateCsrfToken()
+    {
+        return _userGuard.ValidateCsrfToken();
+    }
 }

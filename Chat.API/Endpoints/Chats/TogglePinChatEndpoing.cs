@@ -1,5 +1,7 @@
-﻿using Chat.Application.Commands.TogglePinChat;
+﻿using Chat.API.Preprocessors;
+using Chat.Application.Commands.TogglePinChat;
 using FastEndpoints;
+using Identity.Application.Contracts;
 using MediatR;
 using Shared.Abstractions;
 
@@ -8,15 +10,17 @@ namespace Chat.API.Endpoints.Chats;
 public class TogglePinChatEndpoint : EndpointWithoutRequest
 {
     private readonly IMediator _mediator;
-
-    public TogglePinChatEndpoint(IMediator mediator)
+    private readonly IUserGuardContext _guard;
+    public TogglePinChatEndpoint(IMediator mediator, IUserGuardContext guard)
     {
         _mediator = mediator;
+        _guard = guard;
     }
 
     public override void Configure()
     {
         Put("/api/v1/chat/{chatId}/toggle/pin");
+        PreProcessors(new CsrfPreprocess<EmptyRequest>(_guard));
     }
 
     public override async Task HandleAsync(CancellationToken ct)

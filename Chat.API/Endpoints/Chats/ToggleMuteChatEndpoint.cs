@@ -1,5 +1,7 @@
-﻿using Chat.Application.Commands.ToggleMuteChat;
+﻿using Chat.API.Preprocessors;
+using Chat.Application.Commands.ToggleMuteChat;
 using FastEndpoints;
+using Identity.Application.Contracts;
 using MediatR;
 using Shared.Abstractions;
 
@@ -8,15 +10,17 @@ namespace Chat.API.Endpoints.Chats;
 public class ToggleMuteChatEndpoint : EndpointWithoutRequest
 {
     private readonly IMediator _mediator;
-
-    public ToggleMuteChatEndpoint(IMediator mediator)
+    private readonly IUserGuardContext _guard;
+    public ToggleMuteChatEndpoint(IMediator mediator, IUserGuardContext guard)
     {
         _mediator = mediator;
+        _guard = guard;
     }
 
     public override void Configure()
     {
         Put("/api/v1/chat/{chatId}/toggle/mute");
+        PreProcessors(new CsrfPreprocess<EmptyRequest>(_guard));
     }
 
     public override async Task HandleAsync(CancellationToken ct)

@@ -48,6 +48,7 @@ public static class IdentityExtensions
                 typeof(LoginEndpoint).Assembly
             };
         });
+        
         services.AddHttpContextAccessor();
         
         services.AddDbContext<IdentityDbContext>((serviceProvider, options) =>

@@ -7,6 +7,7 @@ public interface IUserGuardContext
 {
     public Result<DeviceFingerprintDto> GetDeviceFingerprint();
     public Result<Guid> GetCurrentUserId();
+    public Result ValidateCsrfToken();
 }
 
 

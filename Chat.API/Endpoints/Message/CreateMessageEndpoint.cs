@@ -1,7 +1,9 @@
-﻿using Chat.API.Requests;
+﻿using Chat.API.Preprocessors;
+using Chat.API.Requests;
 using Chat.Application.Commands.CreateMessage;
 using Chat.Application.DTO;
 using FastEndpoints;
+using Identity.Application.Contracts;
 using MediatR;
 using Shared.Abstractions;
 
@@ -10,15 +12,17 @@ namespace Chat.API.Endpoints.Message;
 public class CreateMessageEndpoint : Endpoint<CreateMessageRequest>
 {
     private readonly IMediator _mediator;
-
-    public CreateMessageEndpoint(IMediator mediator)
+    private readonly IUserGuardContext _guard;
+    public CreateMessageEndpoint(IMediator mediator, IUserGuardContext guard)
     {
         _mediator = mediator;
+        _guard = guard;
     }
 
     public override void Configure()
     {
         Post("/api/v1/message");
+        PreProcessors(new CsrfPreprocess<CreateMessageRequest>(_guard));
     }
 
     public override async Task HandleAsync(CreateMessageRequest req, CancellationToken ct)
