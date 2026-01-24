@@ -10,4 +10,6 @@ public class MessageDto
     public string Nonce { get; set; }
     public string Signature { get; set; }
     public DateTime CreatedOn  { get; set; }
+    
+    public List<FileMessageDto> Attachments { get; set; }
 }

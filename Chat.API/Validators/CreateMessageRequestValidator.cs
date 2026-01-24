@@ -8,7 +8,7 @@ public sealed class CreateMessageRequestValidator : Validator<CreateMessageReque
 {
     public CreateMessageRequestValidator()
     {
-        RuleFor(x => x.ChatId)
+        /*RuleFor(x => x.ChatId)
             .Custom((chatId, ctx) =>
             {
                 if (chatId == Guid.Empty)
@@ -34,6 +34,6 @@ public sealed class CreateMessageRequestValidator : Validator<CreateMessageReque
             {
                 if (string.IsNullOrWhiteSpace(signature))
                     ctx.AddFailure("Підпис повідомлення обов'язковий");
-            });
+            });*/
     }
 }

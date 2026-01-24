@@ -1,6 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Chat.Domain.Validators;
 using Shared.Abstractions;
+using Shared.Constants;
+using Shared.Errors;
 using Shared.Extensions;
 using Shared.Result;
 

@@ -16,9 +16,9 @@ public class FileMessageConfiguration : IEntityTypeConfiguration<FileMessage>
         builder.Property(x => x.ModifiedOn);
         builder.Property(x => x.ModifiedBy);
         
-        builder.Property(x => x.CipherText);
         builder.Property(x => x.Nonce);
         builder.Property(x => x.Tag);
+        builder.Property(x => x.RelativePath);
 
         builder.OwnsOne(x => x.Meta, navigationBuilder =>
         {

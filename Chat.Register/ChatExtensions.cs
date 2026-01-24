@@ -4,6 +4,7 @@ using Chat.Application.Queries.GetChat;
 using Chat.Infrastructure.Context;
 using Chat.Infrastructure.Interceptors;
 using Chat.Infrastructure.Notifications;
+using Chat.Infrastructure.Providers.FileProvider;
 using Chat.Infrastructure.Repositories.Chat;
 using Chat.Infrastructure.Repositories.Message;
 using Chat.Infrastructure.UnitOfWork;
@@ -14,6 +15,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Shared.UnitOfWork;
+using FileOptions = Chat.Infrastructure.Options.FileOptions;
 
 namespace Chat.Register;
 
@@ -24,8 +26,9 @@ public static class ChatExtensions
         var services = builder.Services;
         var configuration = builder.Configuration;
 
-        services.AddScoped<ChatAuditInterceptor>();
+        services.Configure<FileOptions>(configuration.GetSection("FileOptions"));
         
+        services.AddScoped<ChatAuditInterceptor>();
         services.AddDbContext<ChatDbContext>((serviceProvider, options) =>
         {
             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
@@ -47,6 +50,7 @@ public static class ChatExtensions
         services.AddScoped<IChatRepository, ChatRepository>();
         services.AddScoped<IMessageRepository, MessageRepository>();
         services.AddScoped<INotifier, ChatNotifier>();
+        services.AddScoped<IFileProvider, FileProvider>();
         
         //services.AddValidatorsFromAssembly(typeof(CookieService).Assembly);
     }

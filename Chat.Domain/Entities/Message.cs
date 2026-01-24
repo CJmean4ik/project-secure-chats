@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Chat.Domain.Specifications;
+using Chat.Domain.ValueObjects;
 using Shared.Abstractions;
 using Shared.Extensions;
 using Shared.Result;
@@ -65,5 +66,14 @@ public class Message : Entity
         }
         
         return Result<Message>.Success(message);
+    }
+
+    public Result<FileMessage> AttachFile(string nonce, string tag, FileMeta meta)
+    {
+        var file = FileMessage.Create(Id, nonce, tag, meta);
+        if (file.IsFailure) return file;
+        
+        _attachments.Add(file.Value!);
+        return file;
     }
 }

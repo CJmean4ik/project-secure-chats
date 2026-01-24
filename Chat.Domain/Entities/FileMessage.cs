@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using Chat.Domain.ValueObjects;
 using Shared.Abstractions;
 using Shared.Extensions;
@@ -8,8 +9,7 @@ namespace Chat.Domain.Entities;
 
 public class FileMessage : Entity
 {
-    [Required(ErrorMessage = "Байти файлу не передані")]
-    public string CipherText { get; set; }
+    [NotMapped] private byte[] _tempBytes;
     
     [Required(ErrorMessage = "Унікальний ключ має бути заповнений")]
     [Display(Name = "Ключ для унікальності шифрування")]
@@ -22,6 +22,8 @@ public class FileMessage : Entity
     [Required(ErrorMessage = "Meta файлу обов'язкове")]
     public FileMeta Meta { get; set; }
 
+    public string RelativePath { get; set; }
+
     //Navigation properties
     public Guid MessageId { get; set; }
     public Message Message { get; set; }
@@ -29,20 +31,37 @@ public class FileMessage : Entity
     //For EF
     public FileMessage() {}
     
-    private FileMessage(Guid messageId, string cipherText, string nonce, string tag, FileMeta meta)
+    private FileMessage(Guid messageId, string nonce, string tag, FileMeta meta)
     {
         MessageId = messageId;
-        CipherText = cipherText;
         Nonce = nonce;
         Tag = tag;
         Meta = meta;
     }
 
-    public static Result<FileMessage> Create(Guid messageId, string cipherText, string nonce, string tag, FileMeta meta)
+    public static Result<FileMessage> Create(Guid messageId, string nonce, string tag, FileMeta meta)
     {
-        var fileMessage = new FileMessage(messageId, cipherText, nonce, tag, meta);
+        var fileMessage = new FileMessage(messageId, nonce, tag, meta);
         var result = fileMessage.ValidateProperties();
         
         return result.IsSuccess ? Result<FileMessage>.Success(fileMessage) : result.MapTo<FileMessage>();
+    }
+    
+    public void BindRelativePath(string relativePath)
+    {
+        RelativePath = relativePath;
+    }
+    
+    public void BindTempBytes(byte[] tempBytes)
+    {
+        _tempBytes =  tempBytes;
+    }
+
+    public byte[] FlushBytes()
+    {
+        var copy = new byte[_tempBytes.Length];
+        Buffer.BlockCopy(_tempBytes, 0, copy, 0, _tempBytes.Length);
+        Array.Clear(_tempBytes, 0, _tempBytes.Length);
+        return copy;
     }
 }

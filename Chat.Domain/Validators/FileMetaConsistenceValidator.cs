@@ -18,7 +18,7 @@ public class FileMetaConsistenceAttribute : ValidationAttribute
         var extensionValue = extensionProperty.GetValue(validationContext.ObjectInstance) as string;
 
         if (string.IsNullOrEmpty(extensionValue) || string.IsNullOrEmpty(mimeValue)) return ValidationResult.Success;
-        if (!MediaFileHelper.MediaTypes.TryGetValue(mimeValue, out var expectedMime)) return new ValidationResult("Цей формат файлу не підтримується.");
+        if (!MediaFileHelper.MediaTypes.TryGetValue(extensionValue, out var expectedMime)) return new ValidationResult("Цей формат файлу не підтримується.");
         if (!string.Equals(mimeValue, expectedMime, StringComparison.OrdinalIgnoreCase)) return new ValidationResult($"Невідповідність розширення {extensionValue} типу контенту {mimeValue}.");
         
         return ValidationResult.Success;
