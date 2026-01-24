@@ -18,8 +18,10 @@ public class ChatDbContext : BaseModuleContext<ChatAuditInterceptor>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        
         modelBuilder.ApplyConfiguration(new ChatConfiguration());
         modelBuilder.ApplyConfiguration(new MessageConfiguration());
         modelBuilder.ApplyConfiguration(new PersonalChatSettingConfiguration());
+        modelBuilder.ApplyConfiguration(new FileMessageConfiguration());
     }
 }

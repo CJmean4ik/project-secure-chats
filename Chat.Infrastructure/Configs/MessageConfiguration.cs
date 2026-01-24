@@ -27,6 +27,11 @@ public class MessageConfiguration : IEntityTypeConfiguration<Message>
             .HasForeignKey(x => x.ChatId)
             .OnDelete(DeleteBehavior.Cascade);
         
+        builder.HasMany(x => x.Attachments)
+            .WithOne(x => x.Message)
+            .HasForeignKey(x => x.MessageId)
+            .OnDelete(DeleteBehavior.Cascade);
+        
         builder.HasIndex(x => x.SenderId);
         builder.HasIndex(x => x.ReceiverId);
     }

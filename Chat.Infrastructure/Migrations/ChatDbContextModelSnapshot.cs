@@ -60,6 +60,45 @@ namespace Chat.Infrastructure.Migrations
                     b.ToTable("Chats");
                 });
 
+            modelBuilder.Entity("Chat.Domain.Entities.FileMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CipherText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ModifiedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ModifiedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Nonce")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Tag")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MessageId");
+
+                    b.ToTable("FileMessage");
+                });
+
             modelBuilder.Entity("Chat.Domain.Entities.Message", b =>
                 {
                     b.Property<Guid>("Id")
@@ -163,6 +202,52 @@ namespace Chat.Infrastructure.Migrations
                     b.ToTable("PersonalChatSetting");
                 });
 
+            modelBuilder.Entity("Chat.Domain.Entities.FileMessage", b =>
+                {
+                    b.HasOne("Chat.Domain.Entities.Message", "Message")
+                        .WithMany("Attachments")
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Chat.Domain.ValueObjects.FileMeta", "Meta", b1 =>
+                        {
+                            b1.Property<Guid>("FileMessageId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Extension")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("Extension");
+
+                            b1.Property<string>("Mime")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("Mime");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("Name");
+
+                            b1.Property<long>("Size")
+                                .HasColumnType("bigint")
+                                .HasColumnName("Size");
+
+                            b1.HasKey("FileMessageId");
+
+                            b1.ToTable("FileMessage");
+
+                            b1.WithOwner()
+                                .HasForeignKey("FileMessageId");
+                        });
+
+                    b.Navigation("Message");
+
+                    b.Navigation("Meta")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Chat.Domain.Entities.Message", b =>
                 {
                     b.HasOne("Chat.Domain.Aggregates.Chat", "Chat")
@@ -190,6 +275,11 @@ namespace Chat.Infrastructure.Migrations
                     b.Navigation("Messages");
 
                     b.Navigation("PersonalChatSettings");
+                });
+
+            modelBuilder.Entity("Chat.Domain.Entities.Message", b =>
+                {
+                    b.Navigation("Attachments");
                 });
 #pragma warning restore 612, 618
         }

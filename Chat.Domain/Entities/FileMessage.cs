@@ -6,7 +6,7 @@ using Shared.Result;
 
 namespace Chat.Domain.Entities;
 
-public class MessageFile : Entity
+public class FileMessage : Entity
 {
     [Required(ErrorMessage = "Байти файлу не передані")]
     public string CipherText { get; set; }
@@ -27,9 +27,9 @@ public class MessageFile : Entity
     public Message Message { get; set; }
     
     //For EF
-    public MessageFile() {}
+    public FileMessage() {}
     
-    private MessageFile(Guid messageId, string cipherText, string nonce, string tag, FileMeta meta)
+    private FileMessage(Guid messageId, string cipherText, string nonce, string tag, FileMeta meta)
     {
         MessageId = messageId;
         CipherText = cipherText;
@@ -38,11 +38,11 @@ public class MessageFile : Entity
         Meta = meta;
     }
 
-    public static Result<MessageFile> Create(Guid messageId, string cipherText, string nonce, string tag, FileMeta meta)
+    public static Result<FileMessage> Create(Guid messageId, string cipherText, string nonce, string tag, FileMeta meta)
     {
-        var fileMessage = new MessageFile(messageId, cipherText, nonce, tag, meta);
+        var fileMessage = new FileMessage(messageId, cipherText, nonce, tag, meta);
         var result = fileMessage.ValidateProperties();
         
-        return result.IsSuccess ? Result<MessageFile>.Success(fileMessage) : result.MapTo<MessageFile>();
+        return result.IsSuccess ? Result<FileMessage>.Success(fileMessage) : result.MapTo<FileMessage>();
     }
 }

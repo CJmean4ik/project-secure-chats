@@ -8,7 +8,7 @@ namespace Chat.Domain.Entities;
 //TODO: На будущее сделать, возможно, возможность прикреплять файлы
 public class Message : Entity
 {
-    private readonly List<MessageFile> _attachments = new List<MessageFile>();
+    private readonly List<FileMessage> _attachments = new List<FileMessage>();
     
     [Required(ErrorMessage = "Відправник обов'язковий")] public Guid SenderId { get; set; }
     [Required(ErrorMessage = "Отримувач обов'язковий")] public Guid ReceiverId { get; set; }
@@ -29,7 +29,7 @@ public class Message : Entity
     public Guid ChatId { get; set; }
     public Aggregates.Chat Chat { get; set; }
     
-    public IReadOnlyCollection<MessageFile> Attachments => _attachments;
+    public IReadOnlyCollection<FileMessage> Attachments => _attachments;
     
     //For EF
     public Message()
