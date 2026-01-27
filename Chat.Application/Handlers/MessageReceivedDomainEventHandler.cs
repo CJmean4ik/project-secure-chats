@@ -17,17 +17,7 @@ public class MessageReceivedDomainEventHandler : INotificationHandler<MessageRec
     public async Task Handle(MessageReceivedDomainEvent notification, CancellationToken cancellationToken)
     {
         var message = notification.Message;
-        var messageDto = new MessageDto
-        {
-            Id = message.Id,
-            CreatedOn = message.CreatedOn,
-            SenderId = message.SenderId,
-            ReceiverId = message.ReceiverId,
-            ChatId = message.ChatId,
-            CipherText = message.CipherText,
-            Nonce = message.Nonce,
-            Signature = message.Signature
-        };
+        var messageDto = MessageDto.MapFrom(message);
         
         await _notifier.NotifyAsync(NotificationCode.MessageReceived, message.ReceiverId.ToString(), messageDto);
     }

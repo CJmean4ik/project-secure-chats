@@ -33,7 +33,7 @@ public sealed class ChatCreatedDomainEventHandler : INotificationHandler<ChatCre
             IsPinned = personalChatSetting.IsPinned,
             UnreadCount = personalChatSetting.UnreadCount,
         };
-
+        
         var chatCreatedDto = new ChatCreatedDto
         {
             Chat = chatDto,

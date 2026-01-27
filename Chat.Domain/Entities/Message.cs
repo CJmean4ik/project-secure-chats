@@ -55,7 +55,7 @@ public class Message : Entity
         ChatId = chatId;
     }
 
-    public static Result<Message> Create(Guid chatId, Guid senderId,Guid receiverId, string ciperText, string nonce, string signature)
+    public static Result<Message> Create(Guid chatId, Guid senderId, Guid receiverId, string ciperText, string nonce, string signature)
     {
         var message = new Message(chatId, senderId, receiverId, ciperText, nonce, signature);
 

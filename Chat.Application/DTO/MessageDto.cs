@@ -1,4 +1,6 @@
-﻿namespace Chat.Application.DTO;
+﻿using Chat.Domain.Entities;
+
+namespace Chat.Application.DTO;
 
 public class MessageDto
 {
@@ -12,4 +14,20 @@ public class MessageDto
     public DateTime CreatedOn  { get; set; }
     
     public List<FileMessageDto> Attachments { get; set; }
+
+    public static MessageDto MapFrom(Message message)
+    {
+        return new MessageDto
+        {
+            Id = message.Id,
+            SenderId = message.SenderId,
+            ReceiverId = message.ReceiverId,
+            ChatId = message.ChatId,
+            CipherText = message.CipherText,
+            Nonce = message.Nonce,
+            Signature = message.Signature,
+            CreatedOn = message.CreatedOn,
+            Attachments = message.Attachments.Select(FileMessageDto.MapFrom).ToList()
+        };
+    }
 }

@@ -1,4 +1,6 @@
-﻿namespace Chat.Application.DTO;
+﻿using Chat.Domain.Entities;
+
+namespace Chat.Application.DTO;
 
 public class ChatDto
 {
@@ -11,4 +13,21 @@ public class ChatDto
     public int UnreadCount { get; set; }
     public DateTime LastMessageAt { get; set; }
     public Guid LastMessageBy { get; set; }
+
+
+    public static ChatDto MapFrom(Domain.Aggregates.Chat chat, PersonalChatSetting personalChatSetting)
+    { 
+        return new ChatDto
+        {
+            ChatId = chat!.Id,
+            LastMessageAt = chat.LastMessageAt ?? DateTime.MinValue,
+            LastMessageBy = chat.LastMessageBy ?? Guid.Empty,
+            Title = personalChatSetting.Title,
+            CreatorId = chat.CreatorId,
+            RecipientId = chat.RecipientId,
+            IsMuted = personalChatSetting.IsMuted,
+            IsPinned = personalChatSetting.IsPinned,
+            UnreadCount = personalChatSetting.UnreadCount,
+        };
+    }
 }

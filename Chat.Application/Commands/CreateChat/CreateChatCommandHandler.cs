@@ -38,19 +38,7 @@ public sealed class CreateChatCommandHandler : ICommandHandler<CreateChatCommand
         if(personalChatSettingResult.IsFailure) return personalChatSettingResult.MapTo<ChatDto>();
 
         var personalChatSetting = personalChatSettingResult.Value!;
-        var chatDto = new ChatDto
-        {
-            ChatId = chat!.Id,
-            LastMessageAt = chat.LastMessageAt ?? DateTime.MinValue,
-            LastMessageBy = chat.LastMessageBy ?? Guid.Empty,
-            Title = personalChatSetting.Title,
-            CreatorId = chat.CreatorId,
-            RecipientId = chat.RecipientId,
-            IsMuted = personalChatSetting.IsMuted,
-            IsPinned = personalChatSetting.IsPinned,
-            UnreadCount = personalChatSetting.UnreadCount,
-        };
-        
+        var chatDto = ChatDto.MapFrom(chat, personalChatSetting);
         return Result<ChatDto>.Success(chatDto);
     }
 }

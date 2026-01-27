@@ -53,28 +53,7 @@ public class CreateMessageCommandHandler : ICommandHandler<CreateMessageCommand,
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
             
-            var messageDto = new MessageDto
-            {
-                Id = chat.Id,
-                SenderId = message.SenderId,
-                ReceiverId = message.ReceiverId,
-                ChatId = chat.Id,
-                CipherText = message.CipherText,
-                Nonce = message.Nonce,
-                Signature = message.Signature,
-                CreatedOn = message.CreatedOn,
-                Attachments = message.Attachments.Select(s => new FileMessageDto
-                {
-                    Id = s.Id,
-                    Mime = s.Meta.Mime,
-                    Nonce = s.Nonce,
-                    Tag = s.Tag,
-                    Name = s.Meta.Name,
-                    Size = s.Meta.Size
-                }).ToList()
-            };
-            
-            return Result<MessageDto>.Success(messageDto);
+            return Result<MessageDto>.Success(MessageDto.MapFrom(message));
         }
         catch (Exception ex)
         {
