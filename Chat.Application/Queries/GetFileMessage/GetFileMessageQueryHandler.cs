@@ -7,18 +7,18 @@ using Shared.Result;
 
 namespace Chat.Application.Queries.GetFileMessage;
 
-public class GetChatMessageQueryHandler : IQueryHandler<GetChatMessageQuery, Result<byte[]>>
+public class GetFileMessageQueryHandler : IQueryHandler<GetFileMessageQuery, Result<byte[]>>
 {
     private readonly IMessageRepository _messageRepository;
     private readonly IFileProvider _fileProvider;
     
-    public GetChatMessageQueryHandler(IMessageRepository messageRepository, IFileProvider fileProvider)
+    public GetFileMessageQueryHandler(IMessageRepository messageRepository, IFileProvider fileProvider)
     {
         _messageRepository = messageRepository;
         _fileProvider = fileProvider;
     }
 
-    public async Task<Result<byte[]>> Handle(GetChatMessageQuery request, CancellationToken cancellationToken)
+    public async Task<Result<byte[]>> Handle(GetFileMessageQuery request, CancellationToken cancellationToken)
     {
         var spec = FileMessage.Spec.GetFileByIdSpecification(request.FileId);
         var result = await _messageRepository.GetFileMessageBySpecificationAsync(spec, cancellationToken);
