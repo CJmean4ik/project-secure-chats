@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Options;
+using Shared.Errors;
 using Shared.Result;
 using FileOptions = Chat.Infrastructure.Options.FileOptions;
 
@@ -34,6 +35,17 @@ public class FileProvider : IFileProvider
         var bytes = Convert.FromBase64String(fileContent);
         return await SaveFileByByteAsync(fileName, bytes);
     }
+
+    public async Task<Result<byte[]>> GetFileContentAsync(string filePath)
+    {
+        string fullPath = Path.Combine(_fileOptions.FullPath, filePath);
+        if (!File.Exists(fullPath)) return Result<byte[]>.Failure(ErrorBuilder.CreateInfrastructure("Не вдалося вивантажити файл", $"Файл за шляхом {filePath} не був знайдений"));
+        
+        var bytes = await File.ReadAllBytesAsync(fullPath);
+        return Result<byte[]>.Success(bytes);
+    }
+
+
     private async Task<Result<string>> SaveFileByByteAsync(string fileName, byte[] fileContent)
     {
         string fullPath;

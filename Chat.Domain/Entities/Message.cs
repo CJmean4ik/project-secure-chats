@@ -6,7 +6,7 @@ using Shared.Extensions;
 using Shared.Result;
 
 namespace Chat.Domain.Entities;
-//TODO: На будущее сделать, возможно, возможность прикреплять файлы
+
 public class Message : Entity
 {
     private readonly List<FileMessage> _attachments = new List<FileMessage>();

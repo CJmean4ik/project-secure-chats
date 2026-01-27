@@ -34,7 +34,16 @@ public class GetMessageQueryHandler : IQueryHandler<GetMessageQuery, Result<Pagi
             CipherText = s.CipherText,
             Nonce = s.Nonce,
             Signature = s.Signature,
-            CreatedOn = s.CreatedOn
+            CreatedOn = s.CreatedOn,
+            Attachments = s.Attachments.Select(f => new FileMessageDto
+            {
+                Id = f.Id,
+                Mime = f.Meta.Mime,
+                Name = f.Meta.Name,
+                Nonce = f.Nonce,
+                Size = f.Meta.Size,
+                Tag =  f.Tag,
+            }).ToList()
         }).ToList();
 
         var paginatedList = new PaginationList<MessageDto>(request.Page, request.PageSize, messageDtoList, totalMessage);

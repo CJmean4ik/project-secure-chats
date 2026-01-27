@@ -10,6 +10,7 @@ public class ChatDbContext : BaseModuleContext<ChatAuditInterceptor>
 {
     public DbSet<Domain.Aggregates.Chat> Chats { get; set; }
     public DbSet<Message> Messages { get; set; }
+    public DbSet<FileMessage> FileMessages { get; set; }
     
     public ChatDbContext(ChatAuditInterceptor interceptor, DbContextOptions options) : base(interceptor, options)
     {

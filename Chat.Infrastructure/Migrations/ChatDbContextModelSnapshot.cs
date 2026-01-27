@@ -96,7 +96,7 @@ namespace Chat.Infrastructure.Migrations
 
                     b.HasIndex("MessageId");
 
-                    b.ToTable("FileMessage");
+                    b.ToTable("FileMessages");
                 });
 
             modelBuilder.Entity("Chat.Domain.Entities.Message", b =>
@@ -236,7 +236,7 @@ namespace Chat.Infrastructure.Migrations
 
                             b1.HasKey("FileMessageId");
 
-                            b1.ToTable("FileMessage");
+                            b1.ToTable("FileMessages");
 
                             b1.WithOwner()
                                 .HasForeignKey("FileMessageId");

@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Chat.Domain.Specifications;
 using Chat.Domain.ValueObjects;
 using Shared.Abstractions;
 using Shared.Extensions;
@@ -21,7 +22,7 @@ public class FileMessage : Entity
     
     [Required(ErrorMessage = "Meta файлу обов'язкове")]
     public FileMeta Meta { get; set; }
-
+    
     public string RelativePath { get; set; }
 
     //Navigation properties
@@ -30,6 +31,11 @@ public class FileMessage : Entity
     
     //For EF
     public FileMessage() {}
+
+    public class Spec
+    {
+        public static Specification<FileMessage> GetFileByIdSpecification(Guid id) => new FileByIdSpecification(id);
+    }
     
     private FileMessage(Guid messageId, string nonce, string tag, FileMeta meta)
     {
