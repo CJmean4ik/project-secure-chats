@@ -16,6 +16,9 @@
     autocomplete="current-password"
     formControlName="password"
   ></app-sc-input>
+  @if (auth.loginError(); as error) {
+    <p class="auth-form__error">{{ error }}</p>
+  }
   <app-sc-button
     label="Увійти"
     type="submit"

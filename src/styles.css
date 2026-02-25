@@ -96,6 +96,16 @@ body {
   margin-top: -4px;
 }
 
+.auth-form__error {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #dc2626;
+}
+
+[data-theme="dark"] .auth-form__error {
+  color: #f87171;
+}
+
 .auth-card__footer {
   margin-top: 24px;
   padding-top: 20px;

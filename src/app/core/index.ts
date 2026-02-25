@@ -1,7 +1,4 @@
-/**
- * Core module — синглтоны и глобальные сервисы приложения.
- * Импортируй сюда: AuthService, ApiService, guards, interceptors.
- * Не помещай сюда компоненты и пайпы (они в shared/ или features/).
- */
-
-export {};
+export { AuthService } from './auth/auth.service';
+export { authGuard } from './auth/guards/auth.guard';
+export { guestGuard } from './auth/guards/guest.guard';
+export { API_BASE, API_CONFIG } from './api/api.config';

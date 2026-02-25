@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ScButton } from '../../../shared/components/sc-button/sc-button';
 import { ScInput } from '../../../shared/components/sc-input/sc-input';
+import { AuthService } from '../../../core';
 
 @Component({
   selector: 'app-login',
@@ -12,7 +13,9 @@ import { ScInput } from '../../../shared/components/sc-input/sc-input';
   styleUrl: './login.component.css',
 })
 export class LoginComponent {
-  protected loginForm: FormGroup;
+  protected readonly loginForm: FormGroup;
+  protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   constructor(private fb: FormBuilder) {
     this.loginForm = this.fb.group({
@@ -23,6 +26,13 @@ export class LoginComponent {
 
   protected onSubmit(): void {
     if (this.loginForm.invalid) return;
-    // TODO: auth API
+    const { email, password } = this.loginForm.getRawValue();
+    this.auth
+      .login({ Username: email ?? '', Password: password ?? '' })
+      .subscribe((res) => {
+        if (res.isSuccess) {
+          this.router.navigate(['/chat']);
+        }
+      });
   }
 }
