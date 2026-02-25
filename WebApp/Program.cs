@@ -11,11 +11,24 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
         
         builder.Services.AddSignalR();
-        
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy("AngularPolicy", policyBuilder =>
+            {
+                policyBuilder
+                    .WithOrigins("http://localhost:4200")
+                    .AllowAnyMethod()
+                    .AllowAnyHeader()
+                    .AllowCredentials();
+            });
+        });
+
         builder.AddIdentityAssemblyModule();
         builder.AddChatAssemblyModule();
         
         var app = builder.Build();
+        
+        app.UseCors("AngularPolicy");
         
         app.UseIdentityAssemblyModule();
         app.MapHub<ChatHub>("/chathub");
