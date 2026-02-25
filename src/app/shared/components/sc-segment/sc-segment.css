@@ -1,0 +1,37 @@
+.sc-segment {
+  display: flex;
+  width: 100%;
+  padding: 4px;
+  background: var(--sc-segment-track-bg);
+  border-radius: 9999px;
+  gap: 0;
+}
+
+.sc-segment__option {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 9999px;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--sc-segment-inactive-text);
+  background: transparent;
+  transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sc-segment__option:hover:not(.sc-segment__option--active) {
+  color: var(--sc-segment-active-text);
+}
+
+.sc-segment__option:focus-visible {
+  outline: 2px solid var(--sc-segment-active-text);
+  outline-offset: 2px;
+}
+
+.sc-segment__option--active {
+  color: var(--sc-segment-active-text);
+  background: var(--sc-segment-thumb-bg);
+  box-shadow: var(--sc-segment-thumb-shadow);
+}

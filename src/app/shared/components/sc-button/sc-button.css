@@ -1,0 +1,54 @@
+.sc-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 9999px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+  width: 100%;
+}
+
+.sc-button:focus-visible {
+  outline: 2px solid var(--sc-btn-secondary-border, #8a2be2);
+  outline-offset: 2px;
+}
+
+.sc-button:active {
+  transform: scale(0.98);
+}
+
+.sc-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sc-button--primary {
+  color: var(--sc-btn-primary-text);
+  background: linear-gradient(
+    135deg,
+    var(--sc-btn-primary-bg-start) 0%,
+    var(--sc-btn-primary-bg-end) 100%
+  );
+  box-shadow: 0 4px 14px var(--sc-btn-primary-shadow);
+}
+
+.sc-button--primary:hover:not(:disabled) {
+  box-shadow: 0 6px 20px var(--sc-btn-primary-shadow);
+}
+
+.sc-button--secondary {
+  color: var(--sc-btn-secondary-text);
+  background: var(--sc-btn-secondary-bg);
+  border: 2px solid var(--sc-btn-secondary-border);
+}
+
+.sc-button--secondary:hover:not(:disabled),
+.sc-button--secondary:focus-visible {
+  background: var(--sc-btn-secondary-bg-hover);
+}

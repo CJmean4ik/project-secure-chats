@@ -1,0 +1,110 @@
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--auth-page-bg);
+  position: relative;
+}
+
+.auth-page__theme {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: var(--auth-card-bg);
+  color: var(--auth-slogan);
+  cursor: pointer;
+  box-shadow: var(--auth-card-shadow);
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.auth-page__theme:hover {
+  color: var(--auth-link);
+}
+
+.auth-page__theme:focus-visible {
+  outline: 2px solid var(--auth-link);
+  outline-offset: 2px;
+}
+
+.auth-page__help {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--auth-slogan);
+  color: var(--auth-card-bg);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.auth-page__help:hover {
+  opacity: 0.9;
+}
+
+.auth-page__help:focus-visible {
+  outline: 2px solid var(--auth-link);
+  outline-offset: 2px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 32px;
+  background: var(--auth-card-bg);
+  border-radius: 20px;
+  box-shadow: var(--auth-card-shadow);
+}
+
+.auth-card__header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.auth-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 16px;
+  background: var(--auth-icon-bg);
+  color: var(--auth-icon-fg);
+  border-radius: 14px;
+}
+
+.auth-card__title {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--auth-title);
+}
+
+.auth-card__slogan {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--auth-slogan);
+}
+
+.auth-card__segment {
+  margin-bottom: 24px;
+}
+
+.auth-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}

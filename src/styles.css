@@ -1,1 +1,132 @@
-/* You can add global styles to this file, and also import other style files */
+html,
+body {
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --sc-btn-primary-bg-start: #9b6ed4;
+  --sc-btn-primary-bg-end: #b34dff;
+  --sc-btn-primary-text: #ffffff;
+  --sc-btn-primary-shadow: rgba(147, 51, 234, 0.35);
+
+  --sc-btn-secondary-bg: var(--sc-btn-surface);
+  --sc-btn-secondary-bg-hover: #EDE9FE;
+  --sc-btn-secondary-text: #8a2be2;
+  --sc-btn-secondary-border: #8a2be2;
+
+  --sc-btn-surface: #ffffff;
+
+  --sc-segment-track-bg: #F3F4F6;
+  --sc-segment-thumb-bg: #ffffff;
+  --sc-segment-thumb-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --sc-segment-active-text: #8B5CF6;
+  --sc-segment-inactive-text: #6B7280;
+
+  --sc-input-bg: #F3F4F6;
+  --sc-input-border: transparent;
+  --sc-input-text: #111827;
+  --sc-input-placeholder: #9CA3AF;
+  --sc-input-icon: #6B7280;
+  --sc-input-label: #111827;
+
+  --auth-page-bg: #f9fafb;
+  --auth-card-bg: #ffffff;
+  --auth-card-shadow: 0 4px 24px rgba(139, 92, 246, 0.12), 0 0 0 1px rgba(139, 92, 246, 0.08);
+  --auth-title: #111827;
+  --auth-slogan: #6b7280;
+  --auth-link: #8b5cf6;
+  --auth-link-hover: #7c3aed;
+  --auth-footer-text: #6b7280;
+  --auth-icon-bg: #8b5cf6;
+  --auth-icon-fg: #ffffff;
+}
+
+[data-theme="dark"] {
+  --sc-btn-primary-bg-start: #7c4dbf;
+  --sc-btn-primary-bg-end: #9933e6;
+  --sc-btn-primary-text: #ffffff;
+  --sc-btn-primary-shadow: rgba(0, 0, 0, 0.4);
+
+  --sc-btn-secondary-bg: var(--sc-btn-surface);
+  --sc-btn-secondary-bg-hover: rgba(183, 148, 246, 0.18);
+  --sc-btn-secondary-text: #b794f6;
+  --sc-btn-secondary-border: #b794f6;
+
+  --sc-btn-surface: #1a1a2e;
+
+  --sc-segment-track-bg: #2d2d3a;
+  --sc-segment-thumb-bg: #1a1a2e;
+  --sc-segment-thumb-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px -1px rgb(0 0 0 / 0.2);
+  --sc-segment-active-text: #b794f6;
+  --sc-segment-inactive-text: #9ca3af;
+
+  --sc-input-bg: #2d2d3a;
+  --sc-input-border: transparent;
+  --sc-input-text: #f3f4f6;
+  --sc-input-placeholder: #9ca3af;
+  --sc-input-icon: #9ca3af;
+  --sc-input-label: #e5e7eb;
+
+  --auth-page-bg: #0f0f14;
+  --auth-card-bg: #1a1a2e;
+  --auth-card-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(139, 92, 246, 0.2);
+  --auth-title: #f3f4f6;
+  --auth-slogan: #9ca3af;
+  --auth-link: #b794f6;
+  --auth-link-hover: #c4a8ff;
+  --auth-footer-text: #9ca3af;
+  --auth-icon-bg: #8b5cf6;
+  --auth-icon-fg: #ffffff;
+}
+
+/* Спільні стилі контенту auth (форма + футер) — використовуються в login/register */
+.auth-card__content .auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-card__content .auth-form__submit {
+  margin-top: 4px;
+}
+
+.auth-card__content .auth-form__extra {
+  margin-top: -4px;
+}
+
+.auth-card__footer {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(107, 114, 128, 0.25);
+  text-align: center;
+}
+
+[data-theme="dark"] .auth-card__footer {
+  border-top-color: rgba(156, 163, 175, 0.2);
+}
+
+.auth-card__footer-text {
+  font-size: 0.9375rem;
+  color: var(--auth-footer-text);
+}
+
+.auth-card__link {
+  margin-left: 4px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--auth-link);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.auth-card__link:hover {
+  color: var(--auth-link-hover);
+}
+
+.auth-card__link:focus-visible {
+  outline: 2px solid var(--auth-link);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
