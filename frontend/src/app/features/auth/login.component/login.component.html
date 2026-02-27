@@ -1,0 +1,39 @@
+<form [formGroup]="loginForm" class="auth-form" (ngSubmit)="onSubmit()">
+  <app-sc-input
+    label="Email"
+    placeholder="your@email.com"
+    leftIcon="email"
+    type="email"
+    autocomplete="email"
+    formControlName="email"
+  ></app-sc-input>
+  <app-sc-input
+    label="Пароль"
+    placeholder="........"
+    leftIcon="lock"
+    type="password"
+    [showPasswordToggle]="true"
+    autocomplete="current-password"
+    formControlName="password"
+  ></app-sc-input>
+  @if (auth.loginError(); as error) {
+    <p class="auth-form__error">{{ error }}</p>
+  }
+  <app-sc-button
+    label="Увійти"
+    type="submit"
+    variant="primary"
+    class="auth-form__submit"
+  ></app-sc-button>
+  <app-sc-button
+    label="Забули пароль?"
+    type="button"
+    variant="secondary"
+    class="auth-form__extra"
+  ></app-sc-button>
+</form>
+
+<footer class="auth-card__footer">
+  <span class="auth-card__footer-text">Немає акаунту?</span>
+  <a routerLink="/auth/register" class="auth-card__link">Зареєструйтесь</a>
+</footer>

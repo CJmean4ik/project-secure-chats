@@ -1,0 +1,39 @@
+<form [formGroup]="registerForm" class="auth-form" (ngSubmit)="onSubmit()">
+  <app-sc-input
+    label="Email"
+    placeholder="your@email.com"
+    leftIcon="email"
+    type="email"
+    autocomplete="email"
+    formControlName="email"
+  ></app-sc-input>
+  <app-sc-input
+    label="Пароль"
+    placeholder="........"
+    leftIcon="lock"
+    type="password"
+    [showPasswordToggle]="true"
+    autocomplete="new-password"
+    formControlName="password"
+  ></app-sc-input>
+  <app-sc-input
+    label="Підтвердження пароля"
+    placeholder="........"
+    leftIcon="lock"
+    type="password"
+    [showPasswordToggle]="true"
+    autocomplete="new-password"
+    formControlName="confirmPassword"
+  ></app-sc-input>
+  <app-sc-button
+    label="Зареєструватися"
+    type="submit"
+    variant="primary"
+    class="auth-form__submit"
+  ></app-sc-button>
+</form>
+
+<footer class="auth-card__footer">
+  <span class="auth-card__footer-text">Вже є акаунт?</span>
+  <a routerLink="/auth/login" class="auth-card__link">Увійдіть</a>
+</footer>
