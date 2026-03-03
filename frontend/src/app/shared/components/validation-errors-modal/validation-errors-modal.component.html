@@ -1,0 +1,28 @@
+@if (data) {
+  <div class="validation-modal__backdrop" (click)="close()" role="presentation"></div>
+  <div class="validation-modal" role="alertdialog" aria-labelledby="validation-modal-title" aria-describedby="validation-modal-detail">
+    <h2 id="validation-modal-title" class="validation-modal__title">{{ data.title }}</h2>
+    @if (data.detail) {
+      <p id="validation-modal-detail" class="validation-modal__detail">{{ data.detail }}</p>
+    }
+    <div class="validation-modal__fields">
+      @for (entry of fieldEntries; track entry[0]) {
+        <div class="validation-modal__field">
+          <span class="validation-modal__field-name">{{ getFieldLabel(entry[0]) }}:</span>
+          <ul class="validation-modal__field-errors">
+            @for (msg of entry[1]; track msg) {
+              <li>{{ msg }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+    <app-sc-button
+      label="Закрити"
+      type="button"
+      variant="primary"
+      class="validation-modal__close"
+      (onClick)="close()"
+    ></app-sc-button>
+  </div>
+}

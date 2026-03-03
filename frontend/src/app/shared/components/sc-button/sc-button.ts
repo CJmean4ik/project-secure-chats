@@ -12,6 +12,7 @@ export class ScButton {
   @Input() label: string = 'Button';
   @Input() variant: ScButtonVariant = 'primary';
   @Input() type: 'button' | 'submit' | 'reset' = 'button';
+  @Input() disabled = false;
 
   @Output() onClick: EventEmitter<PointerEvent> = new EventEmitter();
 

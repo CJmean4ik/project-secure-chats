@@ -1,5 +1,6 @@
 <button
   [attr.type]="type"
   class="sc-button sc-button--{{ variant }}"
+  [disabled]="disabled"
   (click)="onClicked($event)"
 >{{ label }}</button>

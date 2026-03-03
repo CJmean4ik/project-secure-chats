@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import {
   ReactiveFormsModule,
   FormBuilder,
@@ -13,7 +13,11 @@ import { finalize } from 'rxjs';
 import { ScButton } from '../../../shared/components/sc-button/sc-button';
 import { ScInput } from '../../../shared/components/sc-input/sc-input';
 import { AuthService, KeyPairService } from '../../../core';
-import type { RegisterRequest } from '../../../core/auth/models/auth.types';
+import type { ApiError, RegisterRequest } from '../../../core/auth/models/auth.types';
+import {
+  ValidationErrorsModalComponent,
+  type ValidationErrorsModalData,
+} from '../../../shared/components/validation-errors-modal/validation-errors-modal.component';
 
 function passwordMatchValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
@@ -28,7 +32,13 @@ function passwordMatchValidator(): ValidatorFn {
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, ScButton, ScInput],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    ScButton,
+    ScInput,
+    ValidationErrorsModalComponent,
+  ],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css',
 })
@@ -36,9 +46,11 @@ export class RegisterComponent {
   private readonly authService = inject(AuthService);
   private readonly keyPairService = inject(KeyPairService);
   private readonly router = inject(Router);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   protected registerForm: FormGroup;
   protected submitError: string | null = null;
+  protected validationModalData: ValidationErrorsModalData | null = null;
   protected isSubmitting = false;
 
   constructor(private fb: FormBuilder) {
@@ -55,7 +67,13 @@ export class RegisterComponent {
 
   protected async onSubmit(): Promise<void> {
     this.submitError = null;
-    if (this.registerForm.invalid) return;
+    this.validationModalData = null;
+
+    if (this.registerForm.invalid) {
+      this.registerForm.markAllAsTouched();
+      this.submitError = 'Заповніть усі обов\'язкові поля та перевірте правильність даних (зокрема збіг паролів).';
+      return;
+    }
 
     const value = this.registerForm.getRawValue();
     const username = value.username as string;
@@ -85,15 +103,43 @@ export class RegisterComponent {
         .pipe(finalize(() => (this.isSubmitting = false)))
         .subscribe((res) => {
           if (res.isSuccess) {
-            this.router.navigate(['/chat']);
+            this.router.navigate(['/chat'], { replaceUrl: true });
             return;
           }
-          this.submitError = this.authService.registerError() ?? res.message;
+          if (res.error?.fields && Object.keys(res.error.fields).length > 0) {
+            this.validationModalData = this.toValidationModalData(res.message, res.error);
+            this.submitError = null;
+            this.cdr.detectChanges();
+          } else {
+            this.validationModalData = null;
+            this.submitError = this.authService.registerError() ?? res.message;
+          }
         });
     } catch (err) {
       this.isSubmitting = false;
       this.submitError =
         err instanceof Error ? err.message : 'Помилка генерації ключів';
     }
+  }
+
+  private toValidationModalData(
+    fallbackTitle: string,
+    error: ApiError,
+  ): ValidationErrorsModalData {
+    const fields: Record<string, string[]> = {};
+    if (error.fields && typeof error.fields === 'object') {
+      for (const [key, value] of Object.entries(error.fields)) {
+        fields[key] = Array.isArray(value) ? value : [String(value)];
+      }
+    }
+    return {
+      title: error.message || fallbackTitle,
+      detail: error.detail || '',
+      fields,
+    };
+  }
+
+  protected onValidationModalClosed(): void {
+    this.validationModalData = null;
   }
 }

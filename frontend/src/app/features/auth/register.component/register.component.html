@@ -1,3 +1,7 @@
+<app-validation-errors-modal
+  [data]="validationModalData"
+  (closed)="onValidationModalClosed()"
+></app-validation-errors-modal>
 <form [formGroup]="registerForm" class="auth-form" (ngSubmit)="onSubmit()" autocomplete="off">
   <app-sc-input
     label="Ім'я користувача"

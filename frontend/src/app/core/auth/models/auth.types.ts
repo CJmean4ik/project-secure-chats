@@ -9,7 +9,7 @@ export interface ApiError {
   message: string;
   detail: string;
   type: number;
-  fields: Record<string, unknown>;
+  fields: Record<string, string[]>;
 }
 
 export interface LoginRequest {
