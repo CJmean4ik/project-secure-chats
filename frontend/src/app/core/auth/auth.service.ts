@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap, catchError, of, map, finalize, shareReplay } from 'rxjs';
 import { API_BASE } from '../api/api.config';
-import type { ApiResponse, LoginRequest } from './models/auth.types';
+import type { ApiResponse, LoginRequest, RegisterRequest } from './models/auth.types';
 
 const CSRF_COOKIE_NAME = 'X-CSRF-TOKEN';
 
@@ -14,6 +14,7 @@ export class AuthService {
 
   readonly isAuthenticated = signal<boolean>(false);
   readonly loginError = signal<string | null>(null);
+  readonly registerError = signal<string | null>(null);
 
   private sessionCheckInFlight$: Observable<boolean> | null = null;
 
@@ -35,6 +36,33 @@ export class AuthService {
             err?.error?.message ??
             'Виникла помилка входу';
           this.loginError.set(msg);
+          return of({
+            isSuccess: false,
+            message: msg,
+            error: err?.error?.error ?? null,
+          } as ApiResponse);
+        }),
+      );
+  }
+
+  register(payload: RegisterRequest): Observable<ApiResponse> {
+    this.registerError.set(null);
+    return this.http
+      .post<ApiResponse>(`${API_BASE}/user/register`, payload, {
+        withCredentials: true,
+      })
+      .pipe(
+        tap((res) => {
+          if (res.isSuccess) {
+            this.isAuthenticated.set(true);
+          }
+        }),
+        catchError((err) => {
+          const msg =
+            err?.error?.error?.message ??
+            err?.error?.message ??
+            'Виникла помилка реєстрації';
+          this.registerError.set(msg);
           return of({
             isSuccess: false,
             message: msg,

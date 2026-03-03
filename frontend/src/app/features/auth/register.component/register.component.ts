@@ -1,8 +1,29 @@
-import { Component } from '@angular/core';
-import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  Validators,
+  AbstractControl,
+  ValidationErrors,
+  ValidatorFn,
+} from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { ScButton } from '../../../shared/components/sc-button/sc-button';
 import { ScInput } from '../../../shared/components/sc-input/sc-input';
+import { AuthService, KeyPairService } from '../../../core';
+import type { RegisterRequest } from '../../../core/auth/models/auth.types';
+
+function passwordMatchValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const group = control.parent;
+    if (!group) return null;
+    const password = group.get('password')?.value;
+    const confirm = control.value;
+    return password === confirm ? null : { passwordMismatch: true };
+  };
+}
 
 @Component({
   selector: 'app-register',
@@ -12,18 +33,67 @@ import { ScInput } from '../../../shared/components/sc-input/sc-input';
   styleUrl: './register.component.css',
 })
 export class RegisterComponent {
+  private readonly authService = inject(AuthService);
+  private readonly keyPairService = inject(KeyPairService);
+  private readonly router = inject(Router);
+
   protected registerForm: FormGroup;
+  protected submitError: string | null = null;
+  protected isSubmitting = false;
 
   constructor(private fb: FormBuilder) {
     this.registerForm = this.fb.group({
-      email: [''],
-      password: [''],
-      confirmPassword: [''],
+      username: ['', [Validators.required]],
+      email: ['', [Validators.required, Validators.email]],
+      firstName: ['', [Validators.required]],
+      middleName: [''],
+      lastName: ['', [Validators.required]],
+      password: ['', [Validators.required]],
+      confirmPassword: ['', [Validators.required, passwordMatchValidator()]],
     });
   }
 
-  protected onSubmit(): void {
+  protected async onSubmit(): Promise<void> {
+    this.submitError = null;
     if (this.registerForm.invalid) return;
-    // TODO: register API + validation (password match)
+
+    const value = this.registerForm.getRawValue();
+    const username = value.username as string;
+
+    this.isSubmitting = true;
+    try {
+      const keys = await this.keyPairService.generateRegistrationKeyPairs();
+      this.keyPairService.storePrivateKeys(
+        username,
+        keys.privateKeyEncryption,
+        keys.privateKeySigning,
+      );
+
+      const payload: RegisterRequest = {
+        Username: username,
+        Password: value.password,
+        Email: value.email,
+        PublicKeyEncryption: keys.publicKeyEncryption,
+        PublicKeySigning: keys.publicKeySigning,
+        FirstName: value.firstName,
+        MiddleName: value.middleName ?? '',
+        LastName: value.lastName,
+      };
+
+      this.authService
+        .register(payload)
+        .pipe(finalize(() => (this.isSubmitting = false)))
+        .subscribe((res) => {
+          if (res.isSuccess) {
+            this.router.navigate(['/chat']);
+            return;
+          }
+          this.submitError = this.authService.registerError() ?? res.message;
+        });
+    } catch (err) {
+      this.isSubmitting = false;
+      this.submitError =
+        err instanceof Error ? err.message : 'Помилка генерації ключів';
+    }
   }
 }

@@ -1,11 +1,39 @@
-<form [formGroup]="registerForm" class="auth-form" (ngSubmit)="onSubmit()">
+<form [formGroup]="registerForm" class="auth-form" (ngSubmit)="onSubmit()" autocomplete="off">
+  <app-sc-input
+    label="Ім'я користувача"
+    placeholder="john.doe"
+    type="text"
+    autocomplete="off"
+    formControlName="username"
+  ></app-sc-input>
   <app-sc-input
     label="Email"
     placeholder="your@email.com"
     leftIcon="email"
     type="email"
-    autocomplete="email"
+    autocomplete="off"
     formControlName="email"
+  ></app-sc-input>
+  <app-sc-input
+    label="Ім'я"
+    placeholder="John"
+    type="text"
+    autocomplete="off"
+    formControlName="firstName"
+  ></app-sc-input>
+  <app-sc-input
+    label="По батькові"
+    placeholder="K."
+    type="text"
+    autocomplete="off"
+    formControlName="middleName"
+  ></app-sc-input>
+  <app-sc-input
+    label="Прізвище"
+    placeholder="Doe"
+    type="text"
+    autocomplete="off"
+    formControlName="lastName"
   ></app-sc-input>
   <app-sc-input
     label="Пароль"
@@ -13,7 +41,7 @@
     leftIcon="lock"
     type="password"
     [showPasswordToggle]="true"
-    autocomplete="new-password"
+    autocomplete="off"
     formControlName="password"
   ></app-sc-input>
   <app-sc-input
@@ -22,14 +50,18 @@
     leftIcon="lock"
     type="password"
     [showPasswordToggle]="true"
-    autocomplete="new-password"
+    autocomplete="off"
     formControlName="confirmPassword"
   ></app-sc-input>
+  @if (submitError) {
+    <p class="auth-form__error">{{ submitError }}</p>
+  }
   <app-sc-button
     label="Зареєструватися"
     type="submit"
     variant="primary"
     class="auth-form__submit"
+    [disabled]="isSubmitting"
   ></app-sc-button>
 </form>
 

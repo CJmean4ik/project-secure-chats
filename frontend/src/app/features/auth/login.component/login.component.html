@@ -1,10 +1,10 @@
-<form [formGroup]="loginForm" class="auth-form" (ngSubmit)="onSubmit()">
+<form [formGroup]="loginForm" class="auth-form" (ngSubmit)="onSubmit()" autocomplete="off">
   <app-sc-input
     label="Email"
     placeholder="your@email.com"
     leftIcon="email"
     type="email"
-    autocomplete="email"
+    autocomplete="off"
     formControlName="email"
   ></app-sc-input>
   <app-sc-input
@@ -13,7 +13,7 @@
     leftIcon="lock"
     type="password"
     [showPasswordToggle]="true"
-    autocomplete="current-password"
+    autocomplete="off"
     formControlName="password"
   ></app-sc-input>
   @if (auth.loginError(); as error) {
